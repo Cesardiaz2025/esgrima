@@ -1,919 +1,635 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Escuela de Esgrima Tolima</title>
+<title>Liga de Esgrima del Tolima</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap">
 <style>
-/* Layout: la pista de 14 m como hilo conductor; bandas a todo el ancho, contenido a 1120px, navegación fija por secciones */
+/* Layout: one-screen game — 16:9 canvas stage with menu overlays, control deck below (over the stage on short phones) */
 :root{
-  --bg:#f5f2f3; --surface:#ffffff; --sunk:#ebe5e7; --fg:#22161a; --muted:#6e5d63; --line:#d9cfd3;
-  --wine:#7a1f2e; --wine-ink:#7a1f2e; --gold:#c9961a; --gold-ink:#8a6409; --on-wine:#fff6ea;
-  --ok:#2f7a4d; --steel:#8b939c;
-  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
-  --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --noche:#0e1222; --panel:#182039; --panel2:#232d52; --linea:#3a4675;
+  --amarillo:#FCD116; --azul:#1f4fd1; --rojo:#d61f33; --vino:#7d1e2c; --ocre:#d9a441;
+  --texto:#f5f2e9; --suave:#aab1cd;
+  --f-display:"Bungee","Arial Black",Impact,sans-serif;
+  --f-body:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#150c0f; --surface:#1f1418; --sunk:#2a1c21; --fg:#f2e9ec; --muted:#b19fa5; --line:#3a2a30;
-  --wine:#8e2738; --wine-ink:#e98a99; --gold:#e0b03a; --gold-ink:#e8bd52; --on-wine:#fff6ea; --ok:#6cc792; --steel:#9aa3ac; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#150c0f; --surface:#1f1418; --sunk:#2a1c21; --fg:#f2e9ec; --muted:#b19fa5; --line:#3a2a30;
-  --wine:#8e2738; --wine-ink:#e98a99; --gold:#e0b03a; --gold-ink:#e8bd52; --on-wine:#fff6ea; --ok:#6cc792; --steel:#9aa3ac; color-scheme:dark}
-
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:72px}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
-body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:17px;line-height:1.6}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--wine)}
-.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-h1,h2,h3,h4{font-family:var(--f-display);line-height:1.05;text-wrap:balance;margin:0}
-h2{font-size:clamp(2.2rem,5vw,3.4rem);font-weight:800;text-transform:uppercase;letter-spacing:.01em}
-h3{font-size:1.6rem;font-weight:700}
-h4{font-size:1.2rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
-p{margin:0}
-a{color:var(--wine-ink)}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-ink);font-weight:600}
-.lede{max-width:65ch;color:var(--muted);font-size:1.08rem}
-.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
-
-/* NAV */
-.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--wine);color:var(--on-wine)}
-.nav .wrap{display:flex;align-items:center;gap:20px;height:60px}
-.brand{font-family:var(--f-display);font-weight:800;font-size:1.25rem;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;color:var(--on-wine);text-decoration:none;display:flex;align-items:center;gap:10px}
-.brand i{display:block;width:26px;height:26px;border-radius:50%;background:linear-gradient(180deg,var(--wine) 0 50%,var(--gold) 50% 100%);border:2px solid var(--on-wine)}
-.nav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0;overflow-x:auto;scrollbar-width:none;min-width:0}
-.nav ul::-webkit-scrollbar{display:none}
-.nav a.l{display:block;padding:6px 10px;color:var(--on-wine);text-decoration:none;font-family:var(--f-display);font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:.95rem;white-space:nowrap;border-radius:4px;opacity:.85}
-.nav a.l:hover{opacity:1;background:rgba(255,255,255,.12)}
-
-/* HERO */
-.hero{background:var(--wine);color:var(--on-wine);margin-top:0;padding-block:56px 0;position:relative;overflow:hidden}
-.hero .wrap{position:relative}
-.hero h1{font-size:clamp(3rem,9vw,6.4rem);font-weight:800;text-transform:uppercase;letter-spacing:-.005em;line-height:.92}
-.hero h1 span{color:var(--gold)}
-.hero p.sub{max-width:58ch;margin-top:20px;font-size:1.15rem;opacity:.92}
-.cmds{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
-.cmd{font-family:var(--f-mono);font-size:.85rem;border:1px solid rgba(255,246,234,.4);padding:6px 12px;border-radius:999px}
-.cmd b{color:var(--gold)}
-.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,246,234,.18);margin-top:44px;border-top:1px solid rgba(255,246,234,.18)}
-.hero-stats div{background:var(--wine);padding:18px 16px 22px}
-.hero-stats strong{display:block;font-family:var(--f-display);font-size:2.4rem;font-weight:800;color:var(--gold);line-height:1}
-.hero-stats span{font-size:.92rem;opacity:.85}
-@media (max-width:640px){.hero-stats{grid-template-columns:repeat(2,1fr)}}
-
-/* PISTE */
-.piste-band{background:var(--sunk);border-bottom:1px solid var(--line)}
-.piste-band .wrap{padding-block:28px}
-.scroll-x{overflow-x:auto}
-.piste{min-width:680px;width:100%;height:auto;display:block}
-.piste text{font-family:var(--f-mono);fill:var(--muted);font-size:13px}
-.piste .lbl{fill:var(--fg);font-weight:600}
-.cap{font-size:.88rem;color:var(--muted);margin-top:8px}
-
-section.sec{padding-block:80px;border-bottom:1px solid var(--line)}
-.sec-head{display:grid;gap:12px;margin-bottom:36px}
-
-/* WEAPONS */
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:24px}
-.tab{font-family:var(--f-display);font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:1.1rem;padding:10px 20px;border:2px solid var(--line);background:var(--surface);color:var(--fg);border-radius:6px;cursor:pointer}
-.tab[aria-selected="true"]{background:var(--wine);border-color:var(--wine);color:var(--on-wine)}
-.weapon{display:grid;grid-template-columns:240px 1fr;gap:40px;align-items:start}
-.weapon > *{min-width:0}
-@media (max-width:760px){.weapon{grid-template-columns:1fr}}
-.figure-box{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;text-align:center}
-.figure-box svg{width:100%;max-width:200px;height:auto}
-.fig .off{fill:var(--sunk);stroke:var(--line);stroke-width:2}
-.fig .on{fill:var(--gold);stroke:var(--gold-ink);stroke-width:2}
-.legend{display:flex;justify-content:center;gap:14px;font-size:.82rem;color:var(--muted);margin-top:8px}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:4px}
-.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:20px 0}
-.specs div{background:var(--surface);padding:14px 16px}
-.specs dt{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
-.specs dd{margin:4px 0 0;font-family:var(--f-display);font-size:1.45rem;font-weight:700}
-.bul{margin:12px 0 0;padding-left:1.2em;display:grid;gap:6px}
-.bul li::marker{color:var(--gold-ink)}
-
-/* LEVELS */
-.ladder{display:grid;gap:14px}
-.lvl{display:grid;grid-template-columns:110px 1fr;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.lvl > *{min-width:0}
-.lvl-n{background:var(--wine);color:var(--on-wine);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px 8px;text-align:center}
-.lvl-n b{font-family:var(--f-display);font-size:3.2rem;line-height:1;font-weight:800;color:var(--gold)}
-.lvl-n span{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase}
-.lvl details{padding:20px 24px}
-.lvl summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px}
-.lvl summary::-webkit-details-marker{display:none}
-.lvl summary h3{flex:1 1 auto}
-.lvl summary .meta{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
-.lvl summary::after{content:"+";font-family:var(--f-display);font-size:1.8rem;color:var(--wine-ink);line-height:1}
-.lvl details[open] summary::after{content:"–"}
-.lvl .obj{margin-top:8px;color:var(--muted)}
-.lvl-body{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:20px;padding-top:20px;border-top:1px dashed var(--line)}
-.lvl-body > *{min-width:0}
-@media (max-width:820px){.lvl-body{grid-template-columns:1fr}.lvl{grid-template-columns:72px 1fr}.lvl-n b{font-size:2.4rem}}
-.lvl-body ul{margin:8px 0 0;padding-left:1.1em;display:grid;gap:4px;font-size:.96rem}
-
-/* AGES */
-.ages{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-@media (max-width:900px){.ages{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:560px){.ages{grid-template-columns:1fr}}
-.age{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:22px;display:flex;flex-direction:column;gap:10px}
-.age .rng{font-family:var(--f-mono);font-size:.8rem;color:var(--gold-ink);font-weight:600;letter-spacing:.06em}
-.age .split{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:4px}
-.age .split i{display:block;height:100%}
-.age .keys{font-size:.8rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px}
-.age .keys i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
-.age dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:4px 0 0;font-size:.92rem}
-.age dt{color:var(--muted)}
-.age dd{margin:0;font-weight:500}
-.age ul{margin:0;padding-left:1.1em;font-size:.94rem;display:grid;gap:3px}
-.c-juego{background:#d7a33a}.c-tec{background:var(--wine)}.c-tac{background:#5b6f8a}.c-fis{background:#7f9a6a}.c-asa{background:#b5546a}
-
-/* TECH LIBRARY */
-.filters{display:flex;flex-wrap:wrap;gap:16px 28px;margin-bottom:24px;align-items:end}
-.fgroup{display:grid;gap:6px}
-.fgroup > span{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font:600 .9rem var(--f-body);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-.tech-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.tech{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
-.tech-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.tech h4{text-transform:none;letter-spacing:0;font-size:1.35rem}
-.tech .fr{font-style:italic;color:var(--muted);font-size:.9rem}
-.tags{display:flex;gap:4px;flex-wrap:wrap}
-.tag{font-family:var(--f-mono);font-size:.68rem;padding:2px 7px;border-radius:3px;background:var(--sunk);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.tag.n{background:var(--wine);color:var(--on-wine)}
-.tech p{font-size:.95rem}
-.tech .claves{font-size:.9rem;margin:0;padding-left:1.1em}
-.tech .err{font-size:.88rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin-top:auto}
-.tech .err b{color:var(--wine-ink)}
-.count{font-family:var(--f-mono);font-size:.82rem;color:var(--muted);margin-bottom:12px}
-.parries{margin-top:44px}
-.parry-table{width:100%;border-collapse:collapse;min-width:620px;font-size:.95rem}
-.parry-table th,.parry-table td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-.parry-table th{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600}
-.parry-table td:first-child{font-family:var(--f-display);font-weight:700;font-size:1.15rem;white-space:nowrap}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--line)}
-.dot.y{background:var(--gold)}
-
-/* PLANNER */
-.planner{display:grid;grid-template-columns:300px 1fr;gap:28px;align-items:start}
-.planner > *{min-width:0}
-@media (max-width:860px){.planner{grid-template-columns:1fr}}
-.pform{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px;display:grid;gap:16px;position:sticky;top:84px}
-@media (max-width:860px){.pform{position:static}}
-.pform label{display:grid;gap:6px;font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
-select{font:500 1rem var(--f-body);padding:10px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg);width:100%}
-.btn{font-family:var(--f-display);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:1.05rem;padding:12px 18px;border-radius:6px;border:0;background:var(--wine);color:var(--on-wine);cursor:pointer}
-.btn:hover{filter:brightness(1.1)}
-.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--fg)}
-.session{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.s-head{padding:20px 24px;background:var(--sunk);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:end}
-.s-head h3{font-size:1.7rem}
-.timeline{display:flex;height:14px;margin:0 24px;margin-top:18px;border-radius:7px;overflow:hidden;gap:2px}
-.timeline i{display:block;height:100%}
-.blocks{list-style:none;margin:0;padding:12px 24px 24px;display:grid}
-.blk{display:grid;grid-template-columns:76px 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
-.blk:last-child{border-bottom:0}
-.blk > *{min-width:0}
-.blk .t{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:.85rem;color:var(--muted)}
-.blk .t b{display:block;font-family:var(--f-display);font-size:1.7rem;color:var(--fg);line-height:1}
-.blk h4{display:flex;align-items:center;gap:8px}
-.blk h4 i{width:10px;height:10px;border-radius:2px;display:inline-block}
-.blk ul{margin:6px 0 0;padding-left:1.1em;display:grid;gap:4px;font-size:.96rem}
-.note{font-size:.9rem;color:var(--muted);padding:0 24px 20px}
-
-/* PHYS / PERIOD */
-.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
-.two > *{min-width:0}
-@media (max-width:820px){.two{grid-template-columns:1fr}}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:22px}
-.tbl{width:100%;border-collapse:collapse;font-size:.94rem;min-width:520px}
-.tbl th,.tbl td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-.tbl th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600}
-.tbl td.mono{white-space:nowrap}
-.season{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin-top:16px;min-width:640px}
-.season div{padding:10px 6px;font-size:.78rem;color:var(--on-wine);border-radius:3px;min-height:74px}
-.season div b{display:block;font-family:var(--f-display);font-size:.98rem;text-transform:uppercase;letter-spacing:.04em}
-.mo{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;min-width:640px;font-family:var(--f-mono);font-size:.7rem;color:var(--muted);text-align:center}
-.ph-g{background:#6f8a5c}.ph-e{background:#5b6f8a}.ph-c{background:var(--wine)}.ph-t{background:#9a7a3a}
-
-/* EQUIP */
-.equip{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-.eq{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px}
-.eq h4{text-transform:none;letter-spacing:0;font-size:1.25rem}
-.eq .n{font-family:var(--f-mono);font-size:.78rem;color:var(--gold-ink);font-weight:600;margin-top:2px}
-.eq p{font-size:.93rem;margin-top:8px}
-.rules-safe{margin-top:28px;background:var(--wine);color:var(--on-wine);border-radius:8px;padding:24px 28px}
-.rules-safe h3{color:var(--gold)}
-.rules-safe ol{margin:12px 0 0;padding-left:1.3em;display:grid;gap:6px}
-
-/* RULES */
-.calls{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:18px}
-.call{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--surface)}
-.call b{font-family:var(--f-display);font-size:1.4rem;display:block;color:var(--wine-ink)}
-.call span{font-size:.9rem;color:var(--muted)}
-.quiz{margin-top:36px}
-.q{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin-top:12px}
-.q p{font-weight:600}
-.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.opt{font:500 .95rem var(--f-body);padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
-.opt.right{background:var(--ok);border-color:var(--ok);color:#fff}
-.opt.wrong{background:var(--wine);border-color:var(--wine);color:var(--on-wine)}
-.fb{font-size:.9rem;color:var(--muted);margin-top:8px}
-
-/* GLOSSARY */
-.gsearch{width:100%;max-width:420px;font:500 1rem var(--f-body);padding:12px 14px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg);margin-bottom:20px}
-.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0 32px}
-.gloss div{padding:12px 0;border-bottom:1px solid var(--line)}
-.gloss dt{font-family:var(--f-display);font-weight:700;font-size:1.2rem}
-.gloss dt em{font-family:var(--f-body);font-weight:400;font-size:.85rem;color:var(--muted);margin-left:6px}
-.gloss dd{margin:2px 0 0;font-size:.94rem}
-
-/* PROGRESS */
-.prog{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
-.pcard{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px}
-.pbar{height:8px;background:var(--sunk);border-radius:4px;overflow:hidden;margin:10px 0 14px}
-.pbar i{display:block;height:100%;background:var(--gold);transition:width .3s}
-.pcard label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:.95rem;cursor:pointer}
-.pcard input{accent-color:var(--wine);width:18px;height:18px;margin-top:3px;flex:none}
-.pcard .pc{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
-
-footer{background:var(--wine);color:var(--on-wine);padding-block:40px}
-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center}
-footer p{opacity:.85;font-size:.92rem;max-width:60ch}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{background:var(--noche);color:var(--texto);font-family:var(--f-body);overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#app{position:relative;height:100%;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#stage{flex:1;min-height:0;position:relative;display:grid;place-items:center}
+#frame{position:relative;max-width:100%}
+canvas{display:block;width:100%;height:100%;border-radius:10px;background:#0b0f1d}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;overflow:auto;background:rgba(9,12,24,.58);border-radius:10px;z-index:5}
+.card{background:var(--panel);border:2px solid var(--linea);border-radius:14px;width:100%;max-width:600px;padding:20px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;margin:auto}
+.flag{display:flex;height:8px;border-radius:2px;overflow:hidden}
+.flag i{display:block}
+.flag i:nth-child(1){flex:2;background:var(--amarillo)}
+.flag i:nth-child(2){flex:1;background:var(--azul)}
+.flag i:nth-child(3){flex:1;background:var(--rojo)}
+h1{font-family:var(--f-display);font-weight:400;font-size:clamp(24px,5vw,46px);line-height:1.02;margin:0;text-wrap:balance;color:var(--amarillo);text-shadow:3px 3px 0 var(--vino)}
+h2{font-family:var(--f-display);font-weight:400;font-size:clamp(20px,3.4vw,30px);margin:0;line-height:1.1;text-wrap:balance}
+.sub{margin:0;color:var(--suave);font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+p{margin:0;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font-family:var(--f-display);font-size:16px;border:0;border-radius:10px;padding:12px 18px;background:var(--amarillo);color:#1a1530;cursor:pointer;box-shadow:0 4px 0 #a88a07;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a88a07}
+.btn.alt{background:var(--panel2);color:var(--texto);box-shadow:0 4px 0 #11172e}
+.btn:focus-visible,.ctl:focus-visible,.city:focus-visible,.item:focus-visible{outline:3px solid var(--amarillo);outline-offset:2px}
+.btn.grow{flex:1 1 160px}
+.wallet{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--ocre);font-variant-numeric:tabular-nums}
+.wallet b{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f7d98a,#c98d2a);display:inline-block}
+.cities{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.city{text-align:left;border:2px solid var(--linea);background:var(--panel2);color:var(--texto);border-radius:12px;padding:10px 12px;cursor:pointer;font-family:var(--f-body);display:flex;flex-direction:column;gap:3px;min-width:0}
+.city .c{font-family:var(--f-display);font-size:17px}
+.city .n{font-size:13px;color:var(--suave)}
+.city .m{font-size:12px;color:var(--ocre);font-variant-numeric:tabular-nums;display:flex;justify-content:space-between;gap:6px}
+.city.done{border-color:#2fae5a}
+.city.final{border-color:var(--ocre);background:linear-gradient(160deg,var(--vino),var(--panel2))}
+.city:disabled{opacity:.38;cursor:not-allowed}
+.shop{display:flex;flex-direction:column;gap:12px}
+.shop h3{margin:0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--suave)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.item{border:2px solid var(--linea);background:var(--panel2);color:var(--texto);border-radius:10px;padding:8px 10px;text-align:left;cursor:pointer;font-family:var(--f-body);font-size:13px;display:flex;flex-direction:column;gap:2px}
+.item .p{color:var(--ocre);font-variant-numeric:tabular-nums}
+.item.on{border-color:var(--amarillo)}
+.sw{width:100%;height:6px;border-radius:3px}
+.help{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.help kbd{font-family:var(--f-display);font-size:12px;background:var(--panel2);border:1px solid var(--linea);border-radius:5px;padding:2px 6px;white-space:nowrap}
+.big{font-family:var(--f-display);font-size:clamp(34px,7vw,60px);font-variant-numeric:tabular-nums;line-height:1}
+#hudbtns{position:absolute;top:10px;left:10px;display:flex;gap:6px;z-index:4}
+#hudbtns button{font-family:var(--f-display);font-size:13px;border:0;border-radius:8px;padding:6px 10px;background:rgba(14,18,34,.75);color:var(--texto);cursor:pointer}
+#controls{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:nowrap}
+.pad{display:flex;gap:8px}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(86px,1fr));gap:6px}
+.ctl{font-family:var(--f-display);font-size:12px;line-height:1.1;border:0;border-radius:12px;color:var(--texto);background:var(--panel2);box-shadow:0 3px 0 #0a0e1d;padding:8px 10px;min-height:46px;cursor:pointer;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.ctl.mv{width:64px;height:64px;font-size:24px}
+.ctl.atk{background:var(--rojo)}
+.ctl.par{background:var(--azul)}
+.ctl.held,.ctl:active{transform:translateY(2px);box-shadow:0 1px 0 #0a0e1d;filter:brightness(1.2)}
+.ctl .k{font-family:var(--f-body);font-size:10px;opacity:.75}
+.hint{font-size:12px;color:var(--suave);text-align:center;flex:1;min-width:0}
+@media (pointer:coarse){.ctl .k,.hint{display:none}}
+@media (max-width:520px){.ctl.mv{width:56px;height:56px}.acts{grid-template-columns:repeat(2,minmax(74px,1fr))}}
+@media (max-height:520px) and (pointer:coarse){
+  #controls{position:absolute;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));pointer-events:none;z-index:3}
+  #controls .ctl{pointer-events:auto;opacity:.82}
+}
+@media (prefers-reduced-motion:reduce){.btn,.ctl{transition:none}}
 </style>
 
-<nav class="nav" aria-label="Secciones">
-  <div class="wrap">
-    <a class="brand" href="#inicio"><i></i>Esgrima Tolima</a>
-    <ul>
-      <li><a class="l" href="#armas">Armas</a></li>
-      <li><a class="l" href="#niveles">Niveles</a></li>
-      <li><a class="l" href="#edades">Edades</a></li>
-      <li><a class="l" href="#tecnica">Técnica</a></li>
-      <li><a class="l" href="#planificador">Planificador</a></li>
-      <li><a class="l" href="#fisica">Preparación</a></li>
-      <li><a class="l" href="#equipo">Equipo</a></li>
-      <li><a class="l" href="#reglas">Reglamento</a></li>
-      <li><a class="l" href="#glosario">Glosario</a></li>
-      <li><a class="l" href="#progreso">Mi progreso</a></li>
-    </ul>
-  </div>
-</nav>
+<div id="app">
+  <div id="stage">
+    <div id="frame"><canvas id="cv" aria-label="Pista de esgrima"></canvas></div>
+    <div id="hudbtns" hidden><button id="bPause" type="button">❚❚ Pausa</button><button id="bMute" type="button">Sonido: sí</button></div>
 
-<header class="hero" id="inicio">
-  <div class="wrap">
-    <div class="eyebrow" style="color:var(--gold)">Liga de Esgrima del Tolima · Programa de formación</div>
-    <h1 style="margin-top:14px">Curso integral<br>de <span>esgrima</span></h1>
-    <p class="sub">Un camino completo desde el primer saludo con la careta hasta el asalto de competencia. Cinco niveles técnicos, seis grupos de edad, las tres armas olímpicas y un planificador de sesiones para entrenadores, deportistas y familias.</p>
-    <div class="cmds" aria-label="Voces del árbitro">
-      <span class="cmd"><b>En garde</b> · En guardia</span>
-      <span class="cmd"><b>Prêts ?</b> · ¿Listos?</span>
-      <span class="cmd"><b>Allez !</b> · ¡Adelante!</span>
-      <span class="cmd"><b>Halte !</b> · ¡Alto!</span>
+    <div class="overlay" id="scMenu">
+      <div class="card">
+        <div class="flag"><i></i><i></i><i></i></div>
+        <h1>LIGA DE ESGRIMA DEL TOLIMA</h1>
+        <p class="sub">Esgrima de espada · Gira Colombia</p>
+        <p>Siete ciudades, siete rivales y una final en Ibagué por la Copa Nevado del Tolima. Ataca, para y contraataca a cinco toques.</p>
+        <div class="row">
+          <button class="btn grow" id="bGira" type="button">Gira Colombia</button>
+          <button class="btn alt grow" id="bQuick" type="button">Duelo rápido</button>
+        </div>
+        <div class="row">
+          <button class="btn alt grow" id="bTrain" type="button">Entrenar con el profe</button>
+          <button class="btn alt grow" id="bShop" type="button">Vestidor</button>
+          <button class="btn alt grow" id="bHelp" type="button">Cómo jugar</button>
+        </div>
+        <span class="wallet"><b></b><span id="wMenu">0</span> achiras</span>
+        <p style="font-size:13px;color:var(--suave);border-top:1px solid var(--linea);padding-top:10px">Creado por <strong style="color:var(--texto)">César Augusto Díaz</strong> · <span style="user-select:text;-webkit-user-select:text;font-variant-numeric:tabular-nums">316 527 5176</span></p>
+      </div>
     </div>
-    <div class="hero-stats">
-      <div><strong>3</strong><span>armas: florete, espada y sable</span></div>
-      <div><strong>5</strong><span>niveles, de iniciación a alto rendimiento</span></div>
-      <div><strong>6+</strong><span>años de edad para empezar, sin límite superior</span></div>
-      <div><strong>14 m</strong><span>de pista, donde todo ocurre</span></div>
+
+    <div class="overlay" id="scGira" hidden>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <h2>Gira Colombia</h2>
+          <span class="wallet"><b></b><span id="wGira">0</span></span>
+        </div>
+        <p class="sub">Gana en cada ciudad para abrir la siguiente</p>
+        <div class="cities" id="cities"></div>
+        <button class="btn alt" data-back type="button">Volver</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="scShop" hidden>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <h2>Vestidor</h2>
+          <span class="wallet"><b></b><span id="wShop">0</span></span>
+        </div>
+        <div class="shop" id="shop"></div>
+        <button class="btn alt" data-back type="button">Listo</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="scHelp" hidden>
+      <div class="card">
+        <h2>Cómo jugar</h2>
+        <div class="help">
+          <kbd>← →  /  A D</kbd><span>Avanzar y retroceder por la pista</span>
+          <kbd>J</kbd><span>Estocada alta (al pecho)</span>
+          <kbd>K</kbd><span>Estocada baja (a la pierna)</span>
+          <kbd>U</kbd><span>Parada alta</span>
+          <kbd>I</kbd><span>Parada baja</span>
+          <kbd>P / Esc</kbd><span>Pausa</span>
+        </div>
+        <p>La parada solo frena una estocada de la misma línea. Si paras bien, tu siguiente estocada sale casi instantánea: es la respuesta. Si los dos tocan casi al mismo tiempo, es golpe doble y punto para ambos. Si te sales por el fondo de la pista, el punto es del rival.</p>
+        <p>Fíjate en la punta del rival: brilla justo antes de que ataque.</p>
+        <button class="btn" data-back type="button">Entendido</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="scPause" hidden>
+      <div class="card" style="max-width:380px">
+        <h2>Pausa</h2>
+        <div class="row">
+          <button class="btn grow" id="bResume" type="button">Seguir</button>
+          <button class="btn alt grow" id="bQuit" type="button">Salir al menú</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="scResult" hidden>
+      <div class="card" style="max-width:460px;text-align:center;align-items:center">
+        <h2 id="rTitle">¡Ganaste!</h2>
+        <div class="big" id="rScore">5 – 3</div>
+        <p id="rText"></p>
+        <span class="wallet"><b></b>+<span id="rAch">0</span> achiras</span>
+        <div class="row" style="justify-content:center">
+          <button class="btn" id="rNext" type="button">Siguiente ciudad</button>
+          <button class="btn alt" id="rAgain" type="button">Revancha</button>
+          <button class="btn alt" id="rMenu" type="button">Menú</button>
+        </div>
+      </div>
     </div>
   </div>
-</header>
 
-<div class="piste-band">
-  <div class="wrap">
-    <div class="eyebrow">La pista reglamentaria</div>
-    <div class="scroll-x" style="margin-top:10px">
-      <svg class="piste" viewBox="0 0 1440 170" role="img" aria-label="Diagrama de la pista de esgrima de 14 metros con línea central, líneas de en guardia a 2 metros del centro y zonas de advertencia de 2 metros en cada extremo">
-        <rect x="20" y="40" width="1400" height="70" fill="var(--surface)" stroke="var(--fg)" stroke-width="2"/>
-        <rect x="20" y="40" width="200" height="70" fill="var(--gold)" opacity=".35"/>
-        <rect x="1220" y="40" width="200" height="70" fill="var(--gold)" opacity=".35"/>
-        <line x1="720" y1="30" x2="720" y2="120" stroke="var(--wine-ink)" stroke-width="3"/>
-        <line x1="520" y1="40" x2="520" y2="110" stroke="var(--fg)" stroke-width="2"/>
-        <line x1="920" y1="40" x2="920" y2="110" stroke="var(--fg)" stroke-width="2"/>
-        <line x1="220" y1="40" x2="220" y2="110" stroke="var(--fg)" stroke-width="2" stroke-dasharray="6 5"/>
-        <line x1="1220" y1="40" x2="1220" y2="110" stroke="var(--fg)" stroke-width="2" stroke-dasharray="6 5"/>
-        <text x="720" y="22" text-anchor="middle" class="lbl">Línea central</text>
-        <text x="520" y="30" text-anchor="middle" class="lbl">En guardia</text>
-        <text x="920" y="30" text-anchor="middle" class="lbl">En guardia</text>
-        <text x="120" y="80" text-anchor="middle" class="lbl">Advertencia</text>
-        <text x="1320" y="80" text-anchor="middle" class="lbl">Advertencia</text>
-        <g>
-          <text x="20" y="140" text-anchor="middle">0</text>
-          <text x="220" y="140" text-anchor="middle">2 m</text>
-          <text x="520" y="140" text-anchor="middle">5 m</text>
-          <text x="720" y="140" text-anchor="middle">7 m</text>
-          <text x="920" y="140" text-anchor="middle">9 m</text>
-          <text x="1220" y="140" text-anchor="middle">12 m</text>
-          <text x="1420" y="140" text-anchor="middle">14 m</text>
-        </g>
-        <text x="720" y="162" text-anchor="middle">Ancho 1,5 – 2 m · más 1,5 – 2 m de salida en cada extremo</text>
-      </svg>
+  <div id="controls">
+    <div class="pad">
+      <button class="ctl mv" id="cL" type="button" aria-label="Izquierda">◀</button>
+      <button class="ctl mv" id="cR" type="button" aria-label="Derecha">▶</button>
     </div>
-    <p class="cap">Longitud a escala. Quien sale por el fondo con los dos pies recibe tocado en contra; salir por un lateral cuesta un metro de terreno.</p>
+    <div class="hint">Flechas para moverte · J/K estocada · U/I parada</div>
+    <div class="acts">
+      <button class="ctl par" id="cPA" type="button">Parada alta<span class="k">U</span></button>
+      <button class="ctl atk" id="cAA" type="button">Estocada alta<span class="k">J</span></button>
+      <button class="ctl par" id="cPB" type="button">Parada baja<span class="k">I</span></button>
+      <button class="ctl atk" id="cAB" type="button">Estocada baja<span class="k">K</span></button>
+    </div>
   </div>
 </div>
 
-<main>
-<!-- ARMAS -->
-<section class="sec" id="armas">
-  <div class="wrap">
-    <div class="sec-head">
-      <div class="eyebrow">Módulo 1</div>
-      <h2>Las tres armas</h2>
-      <p class="lede">Todo deportista pasa por las tres en la iniciación. La especialización llega entre el nivel 2 y el 3, cuando el entrenador y la familia ya conocen el estilo del deportista.</p>
-    </div>
-    <div class="tabs" role="tablist" id="wtabs"></div>
-    <div id="wpanel" class="weapon" role="tabpanel"></div>
-  </div>
-</section>
-
-<!-- NIVELES -->
-<section class="sec" id="niveles">
-  <div class="wrap">
-    <div class="sec-head">
-      <div class="eyebrow">Módulo 2 · Ruta técnica</div>
-      <h2>Cinco niveles</h2>
-      <p class="lede">Cada nivel tiene objetivos, contenidos y criterios de paso. El cambio de nivel lo decide el entrenador con una evaluación práctica, no la edad ni el tiempo transcurrido. Abre cada nivel para ver el detalle.</p>
-    </div>
-    <div class="ladder" id="ladder"></div>
-  </div>
-</section>
-
-<!-- EDADES -->
-<section class="sec" id="edades">
-  <div class="wrap">
-    <div class="sec-head">
-      <div class="eyebrow">Módulo 3 · Desarrollo a largo plazo</div>
-      <h2>Por grupo de edad</h2>
-      <p class="lede">La misma técnica se enseña distinto a un niño de 7 años que a un adulto de 45. La barra muestra cómo se reparte el tiempo de cada sesión. Las edades son de referencia; las categorías oficiales de cada torneo las fija la Federación Colombiana de Esgrima.</p>
-    </div>
-    <div class="ages" id="ages"></div>
-  </div>
-</section>
-
-<!-- TECNICA -->
-<section class="sec" id="tecnica">
-  <div class="wrap">
-    <div class="sec-head">
-      <div class="eyebrow">Módulo 4 · Biblioteca</div>
-      <h2>Técnica y táctica</h2>
-      <p class="lede">Cada acción con su nombre en francés, el nivel en que se introduce, las armas donde se usa, las claves de ejecución y el error más común.</p>
-    </div>
-    <div class="filters">
-      <div class="fgroup"><span>Tipo</span><div class="chips" id="fTipo"></div></div>
-      <div class="fgroup"><span>Arma</span><div class="chips" id="fArma"></div></div>
-      <div class="fgroup"><span>Nivel</span><div class="chips" id="fNivel"></div></div>
-    </div>
-    <div class="count" id="tcount"></div>
-    <div class="tech-grid" id="tgrid"></div>
-
-    <div class="parries">
-      <h3>Las ocho posiciones de parada</h3>
-      <p class="lede" style="margin-top:8px">Las paradas cubren una línea del cuerpo. La mano en pronación tiene la palma hacia abajo; en supinación, hacia arriba.</p>
-      <div class="scroll-x" style="margin-top:16px">
-        <table class="parry-table">
-          <thead><tr><th>Posición</th><th>Línea que cubre</th><th>Mano</th><th>Florete</th><th>Espada</th><th>Sable</th></tr></thead>
-          <tbody id="parries"></tbody>
-        </table>
-      </div>
-      <p class="cap"><span class="dot y"></span> de uso principal &nbsp; <span class="dot"></span> poco frecuente o no se usa</p>
-    </div>
-  </div>
-</section>
-
-<!-- PLANIFICADOR -->
-<section class="sec" id="planificador">
-  <div class="wrap">
-    <div class="sec-head">
-      <div class="eyebrow">Módulo 5 · Para entrenadores</div>
-      <h2>Planificador de sesión</h2>
-      <p class="lede">Elige grupo, nivel, arma y duración. El plan reparte el tiempo según la edad y escoge ejercicios del nivel. Pulsa «Otra variante» para cambiar los ejercicios sin cambiar la estructura.</p>
-    </div>
-    <div class="planner">
-      <form class="pform" id="pform">
-        <label for="pEdad">Grupo de edad<select id="pEdad"></select></label>
-        <label for="pNivel">Nivel<select id="pNivel"></select></label>
-        <label for="pArma">Arma<select id="pArma"><option value="F">Florete</option><option value="E">Espada</option><option value="S">Sable</option></select></label>
-        <label for="pDur">Duración<select id="pDur"><option value="60">60 minutos</option><option value="90" selected>90 minutos</option><option value="120">120 minutos</option></select></label>
-        <button type="button" class="btn" id="pRegen">Otra variante</button>
-      </form>
-      <div class="session" id="session" aria-live="polite"></div>
-    </div>
-  </div>
-</section>
-
-<!-- FISICA -->
-<section class="sec" id="fisica">
-  <div class="wrap">
-    <div class="sec-head">
-      <div class="eyebrow">Módulo 6</div>
-      <h2>Preparación y temporada</h2>
-      <p class="lede">La esgrima pide explosividad de piernas, velocidad de reacción y resistencia para aguantar una jornada de poules y eliminación directa. La carga física crece con la edad biológica, no solo con la cronológica.</p>
-    </div>
-    <div class="panel">
-      <h3>Volumen semanal recomendado</h3>
-      <div class="scroll-x" style="margin-top:12px">
-        <table class="tbl">
-          <thead><tr><th>Grupo</th><th>Sesiones</th><th>Duración</th><th>Prioridad física</th><th>Fuerza</th></tr></thead>
-          <tbody id="vol"></tbody>
-        </table>
-      </div>
-    </div>
-    <div class="two" style="margin-top:24px">
-      <div class="panel">
-        <h3>Cualidades clave</h3>
-        <ul class="bul">
-          <li><b>Velocidad de reacción:</b> estímulos visuales y táctiles, reacción a la apertura de línea del compañero.</li>
-          <li><b>Potencia de piernas:</b> saltos, fondos con lastre ligero, pliometría progresiva desde cadete.</li>
-          <li><b>Resistencia intermitente:</b> esfuerzos de 5 a 10 segundos con pausas cortas, como el asalto real.</li>
-          <li><b>Movilidad de cadera y tobillo:</b> necesaria para un fondo largo sin dolor de rodilla.</li>
-          <li><b>Compensación:</b> la esgrima es asimétrica; trabaja el lado no dominante y el tronco en cada semana.</li>
-          <li><b>Coordinación ojo-mano:</b> trabajo con pelotas, diana y guante desde las edades más pequeñas.</li>
-        </ul>
-      </div>
-      <div class="panel">
-        <h3>Calentamiento estándar de 15 minutos</h3>
-        <ol class="bul">
-          <li>Trote suave y desplazamientos laterales (3 min).</li>
-          <li>Movilidad articular: tobillos, rodillas, caderas, hombros, muñeca armada (3 min).</li>
-          <li>Activación: skipping, talones a glúteos, zancadas con giro (3 min).</li>
-          <li>Desplazamientos de esgrima a ritmo creciente, con cambios a la voz (4 min).</li>
-          <li>Tres o cuatro aceleraciones con fondo final (2 min).</li>
-        </ol>
-        <p class="cap" style="margin-top:12px">Hidratación cada 20 minutos. En Ibagué y el sur del Tolima el calor aprieta: entrena en las horas frescas cuando puedas y ventila la careta entre asaltos.</p>
-      </div>
-    </div>
-    <div class="panel" style="margin-top:24px">
-      <h3>Temporada tipo (periodización anual)</h3>
-      <p class="cap">Ajusta los meses al calendario de torneos nacionales y de Juegos que tenga la Liga cada año.</p>
-      <div class="scroll-x">
-        <div class="season">
-          <div class="ph-g" style="grid-column:span 3"><b>General</b>Base física, técnica limpia, volumen alto e intensidad baja.</div>
-          <div class="ph-e" style="grid-column:span 3"><b>Específica</b>Ejercicios en pareja, táctica, asaltos dirigidos.</div>
-          <div class="ph-c" style="grid-column:span 4"><b>Competitiva</b>Torneos, ajustes tácticos, puesta a punto antes de cada fecha.</div>
-          <div class="ph-t" style="grid-column:span 2"><b>Transición</b>Descanso activo, otros deportes, revisión del año.</div>
-        </div>
-        <div class="mo"><span>Ene</span><span>Feb</span><span>Mar</span><span>Abr</span><span>May</span><span>Jun</span><span>Jul</span><span>Ago</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dic</span></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- EQUIPO -->
-<section class="sec" id="equipo">
-  <div class="wrap">
-    <div class="sec-head">
-      <div class="eyebrow">Módulo 7</div>
-      <h2>Equipo y seguridad</h2>
-      <p class="lede">Nadie cruza armas sin el equipo completo. En la iniciación la Liga presta el material; a partir del nivel 2 conviene tener equipo propio, empezando por guante y careta.</p>
-    </div>
-    <div class="equip" id="equip"></div>
-    <div class="rules-safe">
-      <h3>Reglas de oro en la sala</h3>
-      <ol>
-        <li>El arma se lleva siempre con la punta hacia el suelo fuera de la pista.</li>
-        <li>Nunca se apunta a nadie sin careta, ni en broma.</li>
-        <li>La careta se pone antes de ponerse en guardia y se quita después del saludo final.</li>
-        <li>Si una hoja se rompe, se grita «¡Alto!» y todos paran de inmediato.</li>
-        <li>Revisa antes de cada sesión: hoja sin grietas, botón o punta firme, careta sin abolladuras y malla sin agujeros.</li>
-        <li>Se saluda al rival, al árbitro y al público al empezar y al terminar. Al final se dan la mano sin armas.</li>
-      </ol>
-    </div>
-  </div>
-</section>
-
-<!-- REGLAS -->
-<section class="sec" id="reglas">
-  <div class="wrap">
-    <div class="sec-head">
-      <div class="eyebrow">Módulo 8</div>
-      <h2>Reglamento esencial</h2>
-      <p class="lede">Lo mínimo que todo deportista y familia debe entender para seguir un torneo. Para competir, la referencia es el reglamento técnico FIE y las normas de la Federación Colombiana de Esgrima.</p>
-    </div>
-    <div class="two">
-      <div class="panel">
-        <h3>Formatos de combate</h3>
-        <ul class="bul">
-          <li><b>Poule (grupo):</b> asaltos a 5 tocados o 3 minutos. Sirve para clasificar.</li>
-          <li><b>Eliminación directa:</b> a 15 tocados, tres tiempos de 3 minutos con 1 minuto de descanso.</li>
-          <li><b>En sable</b> hay un descanso cuando un tirador llega a 8 tocados.</li>
-          <li><b>Por equipos:</b> relevos de tres tiradores, sumando hasta 45 tocados.</li>
-          <li><b>Categorías infantiles:</b> suelen usar asaltos más cortos; revisa la convocatoria de cada torneo.</li>
-        </ul>
-      </div>
-      <div class="panel">
-        <h3>La prioridad (derecho de paso)</h3>
-        <p>En florete y sable, si los dos tocan a la vez, el árbitro da el punto a quien tenía la prioridad:</p>
-        <ul class="bul">
-          <li>Quien inicia primero un ataque correcto tiene la prioridad.</li>
-          <li>Si el defensor para el ataque, la prioridad pasa a su respuesta (riposta).</li>
-          <li>Un contraataque sobre un ataque correcto no cuenta, salvo que llegue claramente antes.</li>
-          <li>En espada no hay prioridad: si ambos tocan dentro de 1/25 de segundo, es golpe doble y cuenta para los dos.</li>
-        </ul>
-      </div>
-    </div>
-    <h3 style="margin-top:36px">Voces y sanciones del árbitro</h3>
-    <div class="calls" id="calls"></div>
-
-    <div class="quiz">
-      <h3>Pon a prueba lo aprendido</h3>
-      <div id="quiz"></div>
-    </div>
-  </div>
-</section>
-
-<!-- GLOSARIO -->
-<section class="sec" id="glosario">
-  <div class="wrap">
-    <div class="sec-head">
-      <div class="eyebrow">Módulo 9</div>
-      <h2>Glosario</h2>
-    </div>
-    <label for="gq" class="eyebrow" style="display:block;margin-bottom:6px;color:var(--muted)">Buscar término</label>
-    <input id="gq" class="gsearch" type="search" placeholder="Ej.: fondo, riposta, coulé">
-    <dl class="gloss" id="gloss"></dl>
-  </div>
-</section>
-
-<!-- PROGRESO -->
-<section class="sec" id="progreso">
-  <div class="wrap">
-    <div class="sec-head">
-      <div class="eyebrow">Módulo 10 · Para el deportista</div>
-      <h2>Mi progreso</h2>
-      <p class="lede">Marca los criterios que tu entrenador ya te validó. Se guarda solo en este navegador, como tu libreta personal.</p>
-    </div>
-    <div class="prog" id="prog"></div>
-    <button type="button" class="btn ghost" id="resetProg" style="margin-top:20px">Borrar mis marcas</button>
-    <p class="cap" id="resetMsg" hidden></p>
-  </div>
-</section>
-</main>
-
-<footer>
-  <div class="wrap">
-    <div class="brand"><i></i>Liga de Esgrima del Tolima</div>
-    <p>Programa de formación para todas las edades y niveles. Contenido de referencia para entrenadores, deportistas y familias; siempre prima el criterio del entrenador certificado.</p>
-  </div>
-</footer>
-
 <script>
-const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+(()=>{
+const $=id=>document.getElementById(id);
+const cv=$('cv'), ctx=cv.getContext('2d'), stage=$('stage'), frame=$('frame');
+const W=1280,H=720, PX=1000/14, CX=640, PY=560;
+const HIT=2.4, SPEED=2.5, MIND=0.85, PARRY_ACTIVE=0.3;
+const sx=m=>CX+m*PX;
+const C={am:'#FCD116',az:'#1f4fd1',ro:'#d61f33',vino:'#7d1e2c',ocre:'#d9a441',ink:'#141a2c',suit:'#f3f1ea',verde:'#2fae5a'};
 
-/* ---------- ARMAS ---------- */
-const ARMAS={
-  F:{nombre:"Florete",fr:"Fleuret",
-    intro:"El arma de la escuela. Se toca solo con la punta y sobre el tronco. Enseña la prioridad, la precisión y el control de la distancia, por eso muchas escuelas empiezan por aquí.",
-    specs:[["Longitud máx.","110 cm"],["Hoja","90 cm"],["Peso máx.","500 g"],["Toca con","Punta"],["Prioridad","Sí"]],
-    zona:{torso:1,cabeza:0,brazos:0,piernas:0,manos:0},
-    zonaTxt:"Tronco: pecho, espalda, costados e ingle, más la parte baja del babero de la careta.",
-    puntos:["Guardia con el brazo armado relajado y la punta a la altura de los ojos del rival.","Ataques directos y compuestos construidos sobre la prioridad.","Paradas más usadas: cuarta, sexta, séptima y octava.","Equipo eléctrico: chaquetilla metálica (lamé) y pasante de cuerpo."]},
-  E:{nombre:"Espada",fr:"Épée",
-    intro:"El arma del duelo. Todo el cuerpo es blanco válido, toca con la punta y no hay prioridad: gana quien llega primero. Premia la paciencia, el contraataque y la lectura del rival.",
-    specs:[["Longitud máx.","110 cm"],["Hoja","90 cm"],["Peso máx.","770 g"],["Toca con","Punta"],["Prioridad","No"]],
-    zona:{torso:1,cabeza:1,brazos:1,piernas:1,manos:1},
-    zonaTxt:"Todo el cuerpo, de la careta a los pies, incluida la mano armada.",
-    puntos:["Cazoleta grande que protege la mano, el blanco más adelantado.","Toques al brazo, a la rodilla y al pie además del tronco.","Golpe doble si ambos tocan dentro de 1/25 de segundo.","Ritmo más pausado, con mucho juego de distancia."]},
-  S:{nombre:"Sable",fr:"Sabre",
-    intro:"El arma más rápida. Toca con el filo, el contrafilo y la punta, de la cintura para arriba. Asaltos explosivos donde la prioridad se decide en décimas de segundo.",
-    specs:[["Longitud máx.","105 cm"],["Hoja","88 cm"],["Peso máx.","500 g"],["Toca con","Filo y punta"],["Prioridad","Sí"]],
-    zona:{torso:1,cabeza:1,brazos:1,piernas:0,manos:0},
-    zonaTxt:"De la cintura hacia arriba: tronco, brazos y cabeza, excepto las manos.",
-    puntos:["Guardia con la mano en pronación ligera y el codo protegido.","Cortes de cabeza, flanco y pecho; la flecha y el cruce de piernas hacia delante no están permitidos.","Paradas más usadas: tercera, cuarta y quinta.","Equipo eléctrico: chaquetilla, careta conductora y manguito."]}
+/* ---------- datos ---------- */
+const RIV=[
+ {id:'bog',city:'Bogotá',alt:2640,name:'Camilo «El Rolo» Pardo',scene:'bog',look:{trim:C.az,hat:'none',ruana:true},react:.22,parry:.30,acc:.5,aggr:.55,punish:.35,wu:.36,prize:30},
+ {id:'ctg',city:'Cartagena',alt:2,name:'Yeimi «La Brisa» Hurtado',scene:'ctg',look:{trim:C.ro,hat:'vueltiao'},react:.20,parry:.38,acc:.55,aggr:.65,punish:.45,wu:.34,prize:40},
+ {id:'baq',city:'Barranquilla',alt:18,name:'Jhon Fredy «Currambero» Ríos',scene:'baq',look:{trim:C.verde,hat:'none',sash:true},react:.18,parry:.45,acc:.6,aggr:.75,punish:.55,wu:.32,prize:50},
+ {id:'bga',city:'Bucaramanga',alt:959,name:'Leidy «La Hormiga» Serrano',scene:'bga',look:{trim:'#f2a019',hat:'none'},react:.16,parry:.52,acc:.65,aggr:.85,punish:.6,wu:.30,prize:60},
+ {id:'cal',city:'Cali',alt:1018,name:'Brayan «Salsa» Mosquera',scene:'cal',look:{trim:C.ro,hat:'none',sash:true},react:.14,parry:.58,acc:.7,aggr:.95,punish:.7,wu:.28,prize:75},
+ {id:'med',city:'Medellín',alt:1495,name:'Santiago «El Paisa» Restrepo',scene:'med',look:{trim:C.verde,hat:'aguadeno'},react:.12,parry:.64,acc:.75,aggr:1.05,punish:.78,wu:.27,prize:90},
+ {id:'ibg',city:'Ibagué',alt:1285,name:'Don Aurelio «El Bunde» Reyes',scene:'ibg',look:{trim:C.vino,hat:'vueltiao',ruana:true},react:.10,parry:.72,acc:.82,aggr:1.15,punish:.85,wu:.26,prize:150,final:true},
+];
+const PROFE={id:'pro',city:'Ibagué',alt:1285,name:'Profe Gómez',scene:'ibg',look:{trim:C.ocre,hat:'none'},react:.3,parry:.15,acc:.4,aggr:.25,punish:.2,wu:.46,prize:0};
+const DEMO_P={react:.14,parry:.55,acc:.7,aggr:.9,punish:.6,wu:.28};
+const SHOP=[
+ {cat:'trim',id:'amarillo',name:'Ribete Amarillo Selección',color:C.am,price:0},
+ {cat:'trim',id:'azul',name:'Ribete Azul Pacífico',color:C.az,price:40},
+ {cat:'trim',id:'rojo',name:'Ribete Rojo Bunde',color:C.ro,price:40},
+ {cat:'trim',id:'vino',name:'Ribete Vinotinto Tolima',color:C.vino,price:60},
+ {cat:'trim',id:'verde',name:'Ribete Verde Cafetero',color:C.verde,price:60},
+ {cat:'hat',id:'none',name:'Sin sombrero',price:0},
+ {cat:'hat',id:'aguadeno',name:'Sombrero aguadeño',price:120},
+ {cat:'hat',id:'vueltiao',name:'Sombrero vueltiao',price:150},
+ {cat:'extra',id:'none',name:'Nada extra',price:0},
+ {cat:'extra',id:'sash',name:'Brazalete tricolor',price:80},
+ {cat:'extra',id:'ruana',name:'Ruana boyacense',price:200},
+];
+const CATS={trim:'Ribete del uniforme',hat:'Cabeza',extra:'Extra'};
+const SAY={
+ hit:['¡Qué tocado tan berraco!','¡Uy, parce!','¡Hágale, mijo!','¡Eso, pues!','¡Ay, juemadre!','¡Pa\' la casa!','¡Qué chimba de toque!','¡De una!'],
+ got:['¡Uy, se lo comió!','¡Ay, no, parce!','¡Lo cogieron fresco!','¡Pilas, pues!','¡Qué pena con usted!'],
+ parry:['¡PARADA!','¡No pasa nada!','¡Atajada!','¡Ni por el chiras!'],
+ dbl:['¡DOBLE! Los dos de una','¡Golpe doble, mi so!'],
+ short:['¡Corto!','¡No llegó!'],
+ out:['¡Se salió de la pista!'],
 };
-function figura(z){
-  const c=k=>z[k]?"on":"off";
-  return `<svg class="fig" viewBox="0 0 200 330" aria-hidden="true">
-   <circle class="${c('cabeza')}" cx="100" cy="38" r="26"/>
-   <rect class="${c('torso')}" x="66" y="72" width="68" height="108" rx="10"/>
-   <rect class="${c('brazos')}" x="34" y="76" width="26" height="92" rx="12"/>
-   <rect class="${c('brazos')}" x="140" y="76" width="26" height="92" rx="12"/>
-   <circle class="${c('manos')}" cx="47" cy="182" r="12"/>
-   <circle class="${c('manos')}" cx="153" cy="182" r="12"/>
-   <rect class="${c('piernas')}" x="68" y="186" width="28" height="130" rx="12"/>
-   <rect class="${c('piernas')}" x="104" y="186" width="28" height="130" rx="12"/>
-  </svg>`;
+const pick=a=>a[Math.random()*a.length|0];
+
+/* ---------- guardado ---------- */
+const DEF={achiras:0,won:[],owned:['trim:amarillo','hat:none','extra:none'],eq:{trim:'amarillo',hat:'none',extra:'none'}};
+let S;
+try{S=JSON.parse(localStorage.getItem('ligaTolima')||'null')}catch(e){S=null}
+if(!S||!S.eq)S=JSON.parse(JSON.stringify(DEF));
+function save(){try{localStorage.setItem('ligaTolima',JSON.stringify(S))}catch(e){}}
+function myLook(){const t=SHOP.find(i=>i.cat==='trim'&&i.id===S.eq.trim)||SHOP[0];return{trim:t.color,hat:S.eq.hat,sash:S.eq.extra==='sash',ruana:S.eq.extra==='ruana'}}
+
+/* ---------- audio ---------- */
+let AC=null, muted=false;
+function au(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume()}
+function tone(f,dur,type,vol,slide){if(!AC||muted||G.mode==='demo')return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0008,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur)}
+const sfx={buzz:()=>{tone(920,0.55,'square',0.06)},clang:()=>{tone(2600,0.22,'triangle',0.12,1700);tone(4100,0.12,'sine',0.05)},swish:()=>tone(520,0.12,'sawtooth',0.025,170),beep:()=>tone(660,0.12,'sine',0.06)};
+
+/* ---------- estado ---------- */
+function mkF(side,look,wu){return{side,x:side*2,dir:-side,st:'idle',t:0,line:'alta',checked:false,riposte:0,vx:0,walk:0,score:0,look,baseWu:wu,flash:0,bend:0}}
+const G={mode:'demo',phase:'ready',t:0,time:0,timer:120,sudden:false,riv:RIV[6],P:null,E:null,pend:null,lamp:{l:0,r:0},msgs:[],parts:[],camX:CX,z:1.4,shake:0,paused:false,mP:{},mE:{},level:-1};
+function newBout(mode,riv,level){
+  G.mode=mode;G.riv=riv;G.level=level;
+  const lookP=mode==='demo'?{trim:C.am,hat:'aguadeno'}:myLook();
+  G.P=mkF(-1,lookP,mode==='demo'?DEMO_P.wu:0.22);
+  G.E=mkF(1,riv.look,riv.wu);
+  G.timer=120;G.sudden=false;G.msgs=[];G.parts=[];G.pend=null;G.mP={};G.mE={};G.paused=false;
+  startPoint();
+  $('hudbtns').hidden=mode==='demo';
 }
-function renderArma(k){
-  const a=ARMAS[k];
-  document.querySelectorAll("#wtabs .tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.k===k));
-  $("#wpanel").innerHTML=`
-   <div class="figure-box">${figura(a.zona)}
-     <div class="legend"><span><i style="background:var(--gold)"></i>Blanco válido</span><span><i style="background:var(--sunk);border:1px solid var(--line)"></i>No válido</span></div>
-   </div>
-   <div>
-     <h3 style="font-size:2.4rem">${a.nombre} <span style="font-family:var(--f-body);font-weight:400;font-size:1rem;color:var(--muted);font-style:italic">${a.fr}</span></h3>
-     <p style="margin-top:10px;max-width:65ch">${a.intro}</p>
-     <dl class="specs">${a.specs.map(s=>`<div><dt>${s[0]}</dt><dd>${s[1]}</dd></div>`).join("")}</dl>
-     <p><b>Blanco válido:</b> ${a.zonaTxt}</p>
-     <ul class="bul">${a.puntos.map(p=>`<li>${p}</li>`).join("")}</ul>
-   </div>`;
+function startPoint(){
+  G.phase='ready';G.t=0;G.pend=null;G.lamp.l=G.lamp.r=0;
+  for(const f of [G.P,G.E]){f.x=f.side*2;f.st='idle';f.t=0;f.vx=0;f.riposte=0;f.checked=false;f.bend=0}
+  G.mP={};G.mE={};
 }
-$("#wtabs").innerHTML=Object.entries(ARMAS).map(([k,a])=>`<button class="tab" role="tab" data-k="${k}">${a.nombre}</button>`).join("");
-$("#wtabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(b)renderArma(b.dataset.k)});
-renderArma("F");
+const other=f=>f===G.P?G.E:G.P;
 
-/* ---------- NIVELES ---------- */
-const NIVELES=[
- {n:1,nombre:"Iniciación",meta:"3 – 6 meses · arma de plástico o florete",obj:"Conocer la sala, moverse en guardia con equilibrio y hacer el primer asalto con seguridad.",
-  tec:["Saludo y colocación de la careta","Empuñadura y guardia","Marcha, retirada y salto adelante y atrás","Extensión del brazo y fondo","Ataque directo al blanco","Parada de cuarta y de sexta"],
-  tac:["Concepto de distancia: corta, media y larga","Quién ataca y quién defiende","Juegos de reacción a la señal"],
-  crit:["Saluda y respeta las reglas de seguridad","Mantiene la guardia 30 segundos sin perder la postura","Encadena marcha, retirada y fondo con equilibrio","Toca un blanco fijo con extensión antes del fondo","Hace un asalto libre a 5 tocados con control"]},
- {n:2,nombre:"Básico",meta:"6 – 12 meses · arma elegida",obj:"Dominar las acciones simples ofensivas y defensivas y competir en torneos internos y departamentales.",
-  tec:["Riposta directa tras parada","Cambio de línea (dégagement)","Batimiento y ataque","Desplazamientos combinados y cambios de ritmo","Paradas de séptima y octava (florete y espada) o tercera y quinta (sable)","Flecha (florete y espada)"],
-  tac:["Elegir el momento del ataque","Ganar y perder terreno a propósito","Leer la guardia del rival"],
-  crit:["Para y riposta con la línea correcta en 8 de 10 intentos","Hace un ataque con batimiento a distancia de fondo","Cambia de ritmo en una frase de desplazamientos","Conoce el blanco y la prioridad de su arma","Completa una poule de 5 asaltos en un torneo interno"]},
- {n:3,nombre:"Intermedio",meta:"1 – 2 años · especialización",obj:"Construir acciones compuestas, usar la táctica y competir con regularidad en torneos nacionales.",
-  tec:["Fintas simples y dobles","Ataques compuestos (finta-cambio, doble cambio)","Paradas circulares y contrarriposta","Contraataque y tiempo (en espada, al brazo)","Toma de hierro: oposición, envolvimiento, coulé","Remise y redoublement"],
-  tac:["Ataque en preparación","Segunda intención","Uso del reloj y del marcador","Primeras notas sobre rivales"],
-  crit:["Ejecuta una finta-cambio con fondo sin perder el equilibrio","Encadena parada, riposta y contrarriposta","Usa al menos dos planes tácticos distintos en un asalto","Gestiona el marcador en eliminación directa a 15","Compite en al menos dos torneos nacionales en la temporada"]},
- {n:4,nombre:"Avanzado",meta:"2 – 4 años · competición",obj:"Ganar asaltos por táctica, con un repertorio adaptado a su estilo y una preparación física y mental planificada.",
-  tec:["Repertorio personal de 4 a 6 acciones de confianza","Acciones sobre la preparación del rival","Contratiempo y fintas de tiempo","Variaciones de distancia en la flecha y el fondo","Defensa en la zona de advertencia"],
-  tac:["Análisis de rivales con video","Plan de asalto y plan B","Estrategia por equipos","Rutinas de concentración entre tocados"],
-  crit:["Prepara un plan escrito para un rival concreto","Cambia de táctica tras ir perdiendo 3 tocados seguidos","Mantiene la técnica bajo fatiga en el tercer tiempo","Lleva un registro de entrenamiento y competencias","Clasifica a la fase final de un torneo nacional"]},
- {n:5,nombre:"Alto rendimiento",meta:"Selección Tolima y nacional",obj:"Rendir en el máximo nivel nacional e internacional con un equipo de apoyo: entrenador, preparador físico, psicólogo y fisioterapeuta.",
-  tec:["Perfeccionamiento individual en lecciones diarias","Velocidad de ejecución máxima con precisión","Adaptación a árbitros y estilos internacionales"],
-  tac:["Periodización con picos para torneos objetivo","Scouting sistemático","Gestión de viajes, descanso y recuperación"],
-  crit:["Integra la preselección departamental o nacional","Cumple el plan de entrenamiento anual","Supera controles físicos del preparador","Actúa como referente y ayuda en sesiones de iniciación"]}
-];
-$("#ladder").innerHTML=NIVELES.map(l=>`
- <article class="lvl">
-  <div class="lvl-n"><span>Nivel</span><b>${l.n}</b></div>
-  <details ${l.n===1?"open":""}>
-   <summary><h3>${l.nombre}</h3><span class="meta">${l.meta}</span></summary>
-   <p class="obj">${l.obj}</p>
-   <div class="lvl-body">
-     <div><h4>Técnica</h4><ul>${l.tec.map(x=>`<li>${x}</li>`).join("")}</ul></div>
-     <div><h4>Táctica</h4><ul>${l.tac.map(x=>`<li>${x}</li>`).join("")}</ul></div>
-     <div><h4>Criterios de paso</h4><ul>${l.crit.map(x=>`<li>${x}</li>`).join("")}</ul></div>
-   </div>
-  </details>
- </article>`).join("");
-
-/* ---------- EDADES ---------- */
-const EDADES=[
- {id:"mini",nombre:"Mini esgrima",rng:"6 – 9 años",split:[50,25,5,15,5],ses:"2 × 60 min",arma:"Plástico / florete",
-  foco:["Aprender jugando: persecuciones, relevos, pañuelo","Coordinación general y lateralidad","Disciplina de sala y saludo","Asaltos cortos con arma de plástico"],nivel:"Nivel 1"},
- {id:"inf",nombre:"Infantil",rng:"10 – 12 años",split:[30,35,10,15,10],ses:"3 × 90 min",arma:"Florete o sable n.º 2",
-  foco:["Edad de oro para aprender técnica","Desplazamientos rápidos y variados","Prueba de las tres armas","Primeros torneos internos"],nivel:"Niveles 1 – 2"},
- {id:"men",nombre:"Menores",rng:"13 – 14 años",split:[15,35,15,20,15],ses:"3 – 4 × 90 min",arma:"Elección de arma",
-  foco:["Acciones compuestas y táctica sencilla","Cuidado con el estirón: menos impacto, más técnica","Competencia departamental","Hábitos de estudio y descanso"],nivel:"Niveles 2 – 3"},
- {id:"cad",nombre:"Cadete y juvenil",rng:"15 – 19 años",split:[5,30,20,25,20],ses:"4 – 5 × 120 min",arma:"Arma de especialidad",
-  foco:["Fuerza y potencia con técnica supervisada","Táctica y análisis de rivales","Calendario nacional y selección","Preparación mental para la competencia"],nivel:"Niveles 3 – 5"},
- {id:"may",nombre:"Mayores",rng:"20 – 39 años",split:[0,30,20,25,25],ses:"3 – 6 × 120 min",arma:"Arma de especialidad",
-  foco:["Rendimiento o práctica recreativa, según el objetivo","Programas acelerados para quien empieza de adulto","Lecciones individuales semanales","Equilibrio entre trabajo, estudio y entrenamiento"],nivel:"Niveles 1 – 5"},
- {id:"vet",nombre:"Veteranos",rng:"40 años en adelante",split:[5,35,20,15,25],ses:"2 – 3 × 90 min",arma:"Cualquiera",
-  foco:["Movilidad y prevención de lesiones antes que volumen","Técnica económica: menos piernas, más distancia y tiempo","Torneos de veteranos por décadas de edad","Esgrima como salud y comunidad"],nivel:"Niveles 1 – 4"}
-];
-const SPLITK=[["c-juego","Juego"],["c-tec","Técnica"],["c-tac","Táctica"],["c-fis","Físico"],["c-asa","Asalto"]];
-$("#ages").innerHTML=EDADES.map(a=>`
- <article class="age">
-  <div class="rng">${a.rng}</div>
-  <h3>${a.nombre}</h3>
-  <div class="split" role="img" aria-label="Reparto de la sesión: ${SPLITK.map((k,i)=>a.split[i]?k[1]+" "+a.split[i]+"%":"").filter(Boolean).join(", ")}">${a.split.map((v,i)=>v?`<i class="${SPLITK[i][0]}" style="width:${v}%"></i>`:"").join("")}</div>
-  <div class="keys">${SPLITK.map((k,i)=>a.split[i]?`<span><i class="${k[0]}"></i>${k[1]} ${a.split[i]}%</span>`:"").join("")}</div>
-  <dl><dt>Sesiones</dt><dd>${a.ses}</dd><dt>Arma</dt><dd>${a.arma}</dd><dt>Niveles</dt><dd>${a.nivel}</dd></dl>
-  <ul>${a.foco.map(x=>`<li>${x}</li>`).join("")}</ul>
- </article>`).join("");
-
-/* ---------- TECNICA ---------- */
-const TECH=[
- {n:"Guardia",fr:"En garde",t:"Postura",l:1,a:"FES",d:"Posición base desde la que se ataca y se defiende. Pies en ángulo recto, separados algo más que el ancho de hombros, rodillas flexionadas sobre la punta de los pies.",k:["Peso repartido entre las dos piernas","Tronco erguido, de perfil","Brazo armado con el codo a un puño del costado"],e:"Inclinar el tronco hacia delante y bloquear la rodilla trasera."},
- {n:"Saludo",fr:"Salut",t:"Postura",l:1,a:"FES",d:"Gesto obligatorio antes y después de cada asalto hacia el rival, el árbitro y el público. Su omisión se sanciona.",k:["Arma vertical frente a la cara","Bajar el arma en diagonal","Después, careta puesta y en guardia"],e:"Saludar de forma descuidada o tras quitarse la careta con enfado."},
- {n:"Marcha",fr:"Marche",t:"Desplazamiento",l:1,a:"FES",d:"Avance básico: primero se levanta la punta del pie delantero y se apoya talón, después llega el pie trasero.",k:["Distancia entre pies constante","Sin saltar ni subir la cabeza","Pasos cortos para no perder el control"],e:"Arrastrar el pie trasero o juntar los pies."},
- {n:"Retirada",fr:"Retraite",t:"Desplazamiento",l:1,a:"FES",d:"Retroceso básico: se mueve primero el pie trasero y después el delantero.",k:["Pie trasero se apoya con la punta","Mantener la altura de la guardia","Brazo armado quieto"],e:"Echar el peso atrás con el tronco antes que con las piernas."},
- {n:"Fondo",fr:"Fente",t:"Desplazamiento",l:1,a:"FES",d:"La acción de ataque por excelencia: el brazo se extiende y la pierna delantera se proyecta mientras la trasera empuja hasta estirarse.",k:["Brazo primero, pierna después","Rodilla delantera sobre el tobillo, nunca más allá","Volver a guardia empujando con el talón delantero"],e:"Mover el pie antes que el brazo, lo que entrega la prioridad."},
- {n:"Salto adelante",fr:"Bond en avant",t:"Desplazamiento",l:2,a:"FES",d:"Pequeño salto que cubre distancia rápido y prepara un fondo inmediato.",k:["Los dos pies aterrizan a la vez","Bajo, rasante, sin subir","Encadenar con fondo sin pausa"],e:"Saltar hacia arriba en lugar de hacia delante."},
- {n:"Flecha",fr:"Flèche",t:"Desplazamiento",l:2,a:"FE",d:"Ataque explosivo en el que la pierna trasera cruza por delante. Prohibida en sable.",k:["Brazo extendido antes de perder el equilibrio","Tocar antes de que el pie trasero apoye","Pasar al lado del rival sin chocar"],e:"Correr primero y extender el brazo al final."},
- {n:"Ataque directo",fr:"Attaque simple directe",t:"Ofensiva",l:1,a:"FES",d:"Ataque en la misma línea en que está abierto el rival, en un solo tiempo.",k:["Extensión progresiva y continua","Elegir la distancia justa","Velocidad final, no inicial"],e:"Atacar desde demasiado lejos y quedarse corto."},
- {n:"Cambio de línea",fr:"Dégagement",t:"Ofensiva",l:2,a:"FES",d:"Pasar la punta por debajo (o por encima) del arma del rival para tocar en la línea opuesta.",k:["Movimiento de dedos, no de hombro","Trayectoria pequeña y cerrada","Terminar con el brazo extendido"],e:"Hacer el giro con el brazo entero, abierto y lento."},
- {n:"Batimiento",fr:"Battement",t:"Ofensiva",l:2,a:"FES",d:"Golpe seco sobre la hoja del rival para desviarla y ganar la prioridad antes de atacar.",k:["Golpe corto con el tercio medio","Ataque inmediato tras el golpe","Cambiar el lado del batimiento"],e:"Batir con fuerza excesiva y sacar el arma propia de línea."},
- {n:"Finta",fr:"Feinte",t:"Ofensiva",l:3,a:"FES",d:"Amenaza de ataque para provocar una parada y tocar en la línea que queda libre.",k:["La finta debe ser creíble: brazo que avanza","Leer la reacción antes de terminar","Combinar con cambio o doble cambio"],e:"Fintas tan cortas que el rival no reacciona."},
- {n:"Remise",fr:"Remise",t:"Ofensiva",l:3,a:"FES",d:"Renovar el ataque en la misma línea, sin retirar el brazo, cuando el rival para y no riposta o lo hace con retraso.",k:["Brazo extendido tras la parada","Ideal contra rivales que paran sin responder","En espada es un arma clave"],e:"Usarla contra un rival que riposta rápido en florete o sable."},
- {n:"Coulé",fr:"Coulé",t:"Ofensiva",l:3,a:"FE",d:"Deslizar la hoja a lo largo de la del rival manteniendo contacto hasta tocar.",k:["Contacto constante y suave","Dominar el hierro rival con el fuerte propio","Terminar en oposición"],e:"Perder el contacto a mitad del recorrido."},
- {n:"Parada de cuarta",fr:"Parade de quarte",t:"Defensiva",l:1,a:"FES",d:"Cubre la línea alta interior. Una de las primeras paradas que se aprende en todas las armas.",k:["Desplazar la mano, no solo la punta","Punta a la altura de los ojos rivales","Parada seca, seguida de riposta"],e:"Parar con un barrido amplio que deja todo abierto."},
- {n:"Parada de sexta",fr:"Parade de sixte",t:"Defensiva",l:1,a:"FE",d:"Cubre la línea alta exterior en florete y espada; es la guardia habitual en espada.",k:["Muñeca firme, pequeña rotación","Codo dentro","Riposta directa o con cambio"],e:"Abrir el codo hacia fuera."},
- {n:"Parada de quinta",fr:"Parade de quinte",t:"Defensiva",l:2,a:"S",d:"La parada de cabeza en sable: hoja horizontal por encima de la careta.",k:["Hoja ligeramente inclinada","Mano a la derecha (diestros), por delante de la frente","Riposta de flanco o cabeza"],e:"Parar demasiado cerca de la careta y recibir el corte encima."},
- {n:"Parada circular",fr:"Contre-parade",t:"Defensiva",l:3,a:"FES",d:"La punta describe un círculo completo para recoger el arma rival y llevarla a la línea de partida.",k:["Círculo pequeño con los dedos","Velocidad constante","Útil contra cambios de línea"],e:"Hacer el círculo grande y lento."},
- {n:"Riposta",fr:"Riposte",t:"Defensiva",l:2,a:"FES",d:"Respuesta ofensiva inmediatamente después de una parada correcta. Tiene la prioridad.",k:["Sin pausa entre parada y riposta","Directa al blanco más cercano","Con fondo solo si el rival se retira"],e:"Retrasarla y perder la prioridad."},
- {n:"Contraataque",fr:"Contre-attaque",t:"Defensiva",l:3,a:"FES",d:"Acción ofensiva sobre el ataque del rival. En espada es clave (toque al brazo); en florete y sable debe llegar claramente antes.",k:["Elegir el momento: preparación del rival","En espada, cubrirse con oposición","Romper la distancia después"],e:"Contraatacar contra un ataque bien construido en florete o sable."},
- {n:"Toma de hierro",fr:"Prise de fer",t:"Ofensiva",l:3,a:"FE",d:"Dominar la hoja contraria con oposición, envolvimiento o ligamento para atacar sin riesgo.",k:["Fuerte propio sobre el débil rival","Movimiento continuo","Terminar con oposición para cubrirse"],e:"Buscar el hierro cuando el rival lo retira (ausencia de hierro)."},
- {n:"Ataque en preparación",fr:"Attaque en préparation",t:"Táctica",l:3,a:"FES",d:"Atacar justo cuando el rival avanza preparando su propio ataque, antes de que lo inicie.",k:["Observar su ritmo de pasos","Atacar en el pie que se levanta","Muy eficaz en sable"],e:"Atacar tarde, cuando el rival ya extendió."},
- {n:"Segunda intención",fr:"Seconde intention",t:"Táctica",l:3,a:"FES",d:"Una primera acción falsa provoca la respuesta del rival; la verdadera acción es la contrarriposta o el contratiempo.",k:["La primera acción debe parecer real","Tener la respuesta preparada","Variar para no ser predecible"],e:"Delatar la intención con la mirada o el cuerpo."},
- {n:"Contratiempo",fr:"Contre-temps",t:"Táctica",l:4,a:"FES",d:"Provocar un contraataque del rival para pararlo y ripostar.",k:["Invitación creíble","Parada lista desde el inicio","Riposta inmediata"],e:"Exagerar la invitación hasta quedar descubierto."},
- {n:"Juego de distancia",fr:"Jeu de distance",t:"Táctica",l:2,a:"FES",d:"Controlar los metros entre los dos tiradores para atacar desde la distancia propia y negar la del rival.",k:["Pasos de distinto tamaño","Romper la distancia ante el ataque","Usar todo el ancho de la pista sin pisar la advertencia"],e:"Quedarse siempre a la misma distancia y ritmo."},
- {n:"Golpe de cabeza",fr:"Coup de tête",t:"Ofensiva",l:2,a:"S",d:"Corte vertical a la careta, el tocado más característico del sable.",k:["Corte con los dedos y la muñeca","Hoja que cae, no que azota","Volver a cubrirse de inmediato"],e:"Cortar con todo el brazo y quedar abierto."},
- {n:"Toque al brazo",fr:"Touche au bras",t:"Ofensiva",l:2,a:"E",d:"En espada, tocar el antebrazo o la mano armada, el blanco más adelantado.",k:["Con oposición o angulación","Desde distancia larga","Sin fondo profundo"],e:"Buscarlo desde demasiado cerca."}
-];
-const TIPOS=["Todos","Postura","Desplazamiento","Ofensiva","Defensiva","Táctica"];
-const ARMS={"T":"Todas","F":"Florete","E":"Espada","S":"Sable"};
-const filt={t:"Todos",a:"T",l:0};
-function chips(el,items,key){
-  el.innerHTML=items.map(([v,lab])=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${String(filt[key])===String(v)}">${lab}</button>`).join("");
-  el.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;filt[key]=key==="l"?+b.dataset.v:b.dataset.v;el.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b));renderTech()};
+/* ---------- acciones ---------- */
+function act(f,a,line){
+  if(f.st!=='idle'||G.phase!=='fight')return false;
+  f.t=0;f.line=line;f.vx=0;
+  if(a==='lunge'){f.st='lunge';f.checked=false;f.wu=f.riposte>0?0.08:f.baseWu;f.riposte=0;sfx.swish()}
+  else{f.st='parry'}
+  return true;
 }
-chips($("#fTipo"),TIPOS.map(t=>[t,t]),"t");
-chips($("#fArma"),Object.entries(ARMS),"a");
-chips($("#fNivel"),[[0,"Todos"],[1,"1"],[2,"2"],[3,"3"],[4,"4"]],"l");
-function renderTech(){
-  const list=TECH.filter(x=>(filt.t==="Todos"||x.t===filt.t)&&(filt.a==="T"||x.a.includes(filt.a))&&(!filt.l||x.l===filt.l));
-  $("#tcount").textContent=`${list.length} ${list.length===1?"acción":"acciones"}`;
-  $("#tgrid").innerHTML=list.length?list.map(x=>`
-   <article class="tech">
-    <div class="tech-top"><h4>${x.n}</h4><span class="tag n">N${x.l}</span></div>
-    <div class="fr">${x.fr}</div>
-    <div class="tags"><span class="tag">${x.t}</span>${x.a.split("").map(c=>`<span class="tag">${ARMS[c]}</span>`).join("")}</div>
-    <p>${x.d}</p>
-    <ul class="claves">${x.k.map(c=>`<li>${c}</li>`).join("")}</ul>
-    <div class="err"><b>Error común:</b> ${x.e}</div>
-   </article>`).join(""):`<p class="lede">No hay acciones con esa combinación. Prueba con «Todos» en algún filtro.</p>`;
+function strike(att){
+  const def=other(att), d=Math.abs(att.x-def.x);
+  if(d>HIT){if(att===G.P&&G.mode!=='demo')say(pick(SAY.short),'#cfd6f0',34);return}
+  if(def.st==='parry'&&def.t<PARRY_ACTIVE&&def.line===att.line){
+    att.st='stun';att.t=0;def.riposte=0.75;sfx.clang();G.shake=6;
+    spark(tipWorld(att),'#ffffff',14);
+    say(pick(SAY.parry),'#9fc0ff',44);return;
+  }
+  att.bend=1;
+  spark(tipWorld(att),att===G.P?'#ff5a5a':'#5aff8a',10);
+  if(!G.pend){G.pend={hits:[att],t:0};sfx.buzz()}
+  else if(!G.pend.hits.includes(att))G.pend.hits.push(att);
 }
-renderTech();
-const PARRIES=[
- ["Primera","Prime","Baja interior, hoja hacia abajo","Pronación",[0,0,1]],
- ["Segunda","Seconde","Baja exterior","Pronación",[1,0,1]],
- ["Tercera","Tierce","Alta exterior","Pronación",[0,0,1]],
- ["Cuarta","Quarte","Alta interior","Supinación",[1,1,1]],
- ["Quinta","Quinte","Alta interior (florete) / cabeza (sable)","Pronación",[0,0,1]],
- ["Sexta","Sixte","Alta exterior","Supinación",[1,1,0]],
- ["Séptima","Septime","Baja interior","Supinación",[1,1,0]],
- ["Octava","Octave","Baja exterior","Supinación",[1,1,0]]
-];
-$("#parries").innerHTML=PARRIES.map(p=>`<tr><td>${p[0]} <span style="font-family:var(--f-body);font-weight:400;font-size:.85rem;color:var(--muted);font-style:italic">${p[1]}</span></td><td>${p[2]}</td><td>${p[3]}</td>${p[4].map(v=>`<td><span class="dot ${v?"y":""}" aria-label="${v?"uso principal":"poco frecuente"}"></span></td>`).join("")}</tr>`).join("");
-
-/* ---------- PLANIFICADOR ---------- */
-const POOL={
- calJuego:["Pañuelo en guardia: se roba con desplazamientos de esgrima","Relevos de marcha y retirada con cono","Espejo por parejas: uno guía, el otro copia la distancia","Atrapar el guante: reacción con fondo","Semáforo: verde avanza, rojo retrocede, amarillo fondo"],
- calNormal:["Movilidad articular completa y activación de cadera","Skipping, talones a glúteos y zancadas con giro","Desplazamientos dirigidos con cambios de ritmo a la voz","Escalera de agilidad con salida en guardia","Saltos suaves y aceleraciones con fondo final"],
- pies:{
-  1:["Marcha y retirada a la palmada del entrenador","Fondo y vuelta a guardia, 3 series de 10","Mantener la distancia con un compañero que guía","Marcha-fondo sobre una línea en el suelo"],
-  2:["Combinaciones: 2 marchas + salto + fondo","Cambios de ritmo lento-rápido en 4 metros","Espejo con ataque final cuando el guía se detiene","Retirada, retirada, salto adelante y fondo"],
-  3:["Frases libres de 10 segundos con fondo o flecha a la señal","Desplazamientos con reacción a la apertura de línea","Juego de distancia: entrar y salir sin ser tocado","Saltos y cambios de dirección con fondo final"],
-  4:["Frases a ritmo de competencia, 6 × 20 s con 40 s de pausa","Desplazamientos bajo fatiga con decisión táctica","Ataques en preparación sobre el paso del compañero","Defensa en la zona de advertencia con recuperación de terreno"],
-  5:["Bloques de alta intensidad específicos del arma","Velocidad de reacción con estímulos aleatorios","Desplazamientos con lastre ligero y transferencia","Simulación de fin de asalto con marcador ajustado"]},
- tec:{
-  1:{F:["Extensión y toque a la diana de pared","Parada de cuarta y riposta directa, a ritmo lento","Ataque directo con fondo al pecho del compañero"],E:["Toque a la diana con extensión y fondo","Parada de sexta y riposta","Toque al brazo desde guardia, estático"],S:["Golpe de cabeza y flanco a la mano del entrenador","Parada de tercera y cuarta","Ataque directo con fondo a la careta"]},
-  2:{F:["Batimiento de cuarta y ataque directo","Cambio de línea sobre la parada de sexta","Parada de octava y riposta baja"],E:["Batimiento y ataque al brazo","Parada de cuarta con riposta al tronco","Cambio de línea al hombro"],S:["Parada de quinta y riposta de flanco","Batimiento y ataque a la cabeza","Riposta inmediata tras parada de tercera"]},
-  3:{F:["Finta directa, cambio de línea y fondo","Parada circular de sexta y contrarriposta","Ataque en preparación con salto-fondo"],E:["Contraataque al brazo con oposición","Coulé en sexta y toque al tronco","Remise tras parada sin riposta"],S:["Finta de cabeza, corte de flanco","Ataque en preparación sobre la marcha rival","Parada de quinta con riposta de cabeza"]},
-  4:{F:["Segunda intención: ataque falso, parada y contrarriposta","Contratiempo sobre el contraataque","Toma de hierro en octava con flecha"],E:["Contratiempo con parada de octava","Toque al pie como respuesta a un fondo largo","Fintas de tiempo desde larga distancia"],S:["Ataque compuesto con cambio de ritmo","Parada de quinta en la zona de advertencia","Contraataque al brazo con salida de distancia"]},
-  5:{F:["Lección individual con repertorio personal","Acciones específicas contra el rival del próximo torneo"],E:["Lección individual con repertorio personal","Acciones específicas contra el rival del próximo torneo"],S:["Lección individual con repertorio personal","Acciones específicas contra el rival del próximo torneo"]}},
- pareja:{
-  1:["Uno ataca, otro para: 10 repeticiones y cambio","Distancia de fondo: tocar al compañero que retrocede"],
-  2:["Ataque y defensa con elección: el defensor puede parar o romper distancia","Riposta tras parada, contando aciertos en 2 minutos"],
-  3:["Ejercicio condicionado: solo cuentan tocados de acción compuesta","Juego de intención: el atacante anuncia, el defensor adivina"],
-  4:["Asalto temático: solo vale el contraataque o la contrarriposta","Simulación: empezar 10–12 abajo en el marcador"],
-  5:["Asaltos dirigidos con objetivo táctico concreto","Trabajo de equipos con relevos a 45 tocados"]},
- asalto:{mini:"Asaltos a 3 tocados con arma de plástico, todos contra todos",inf:"Poule interna a 5 tocados",men:"Poule a 5 tocados y un asalto a 10",cad:"Poule a 5 y eliminación directa a 15",may:"Asaltos libres a 15 con árbitro",vet:"Asaltos a 5 o a 10, con descanso entre cada uno"},
- calma:["Estiramiento de cadena posterior, cuádriceps y cadera","Respiración y comentario de lo aprendido","Estiramiento de muñeca, antebrazo y hombro","Pregunta del día sobre reglamento o táctica"]
-};
-const pick=(arr,n)=>{const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)};
-$("#pEdad").innerHTML=EDADES.map(a=>`<option value="${a.id}">${a.nombre} (${a.rng})</option>`).join("");
-$("#pNivel").innerHTML=NIVELES.map(l=>`<option value="${l.n}">Nivel ${l.n} · ${l.nombre}</option>`).join("");
-$("#pEdad").value="inf";$("#pNivel").value="2";
-function planear(){
-  const ed=$("#pEdad").value, lv=+$("#pNivel").value, ar=$("#pArma").value, dur=+$("#pDur").value;
-  const age=EDADES.find(a=>a.id===ed);
-  const juego=ed==="mini"||ed==="inf";
-  const arma=ar==="S"?"S":ar;
-  // distribution by age
-  const base=juego?{cal:.17,pies:.18,tec:.30,par:.15,asa:.13,cal2:.07}:{cal:.15,pies:.15,tec:.27,par:.18,asa:.18,cal2:.07};
-  const keys=Object.keys(base);
-  let mins=keys.map(k=>Math.round(dur*base[k]/5)*5||5);
-  mins[2]+=dur-mins.reduce((a,b)=>a+b,0);
-  const tec=(POOL.tec[lv]||POOL.tec[1])[arma];
-  let pies=POOL.pies[lv];
-  if(arma==="S") pies=pies.map(p=>p.replace(/fondo o flecha/,"fondo"));
-  const blocks=[
-   {k:"Calentamiento",c:"var(--gold)",items:pick(juego?POOL.calJuego:POOL.calNormal,juego?3:2)},
-   {k:"Desplazamientos",c:"#5b6f8a",items:pick(pies,2)},
-   {k:"Técnica con el entrenador",c:"var(--wine)",items:pick(tec,Math.min(tec.length,dur>=90?3:2))},
-   {k:"Trabajo en pareja",c:"#7f9a6a",items:pick(POOL.pareja[lv],dur>=90?2:1)},
-   {k:"Asalto",c:"#b5546a",items:[POOL.asalto[ed], lv>=3?"Anotar en libreta: tocados dados y recibidos por acción":"El entrenador observa y da una corrección por tirador"]},
-   {k:"Vuelta a la calma",c:"var(--steel)",items:pick(POOL.calma,2)}
-  ];
-  let t=0;
-  const nombreArma={F:"florete",E:"espada",S:"sable"}[arma];
-  $("#session").innerHTML=`
-   <div class="s-head">
-     <div><div class="eyebrow">${age.nombre} · ${age.rng}</div><h3>Nivel ${lv} · ${nombreArma}</h3></div>
-     <div class="mono" style="font-size:1.4rem;font-weight:600">${dur} min</div>
-   </div>
-   <div class="timeline" aria-hidden="true">${blocks.map((b,i)=>`<i style="width:${mins[i]/dur*100}%;background:${b.c}"></i>`).join("")}</div>
-   <ol class="blocks">${blocks.map((b,i)=>{const from=t;t+=mins[i];return `
-     <li class="blk"><div class="t"><b>${mins[i]}′</b>${from}–${t}</div>
-      <div><h4><i style="background:${b.c}"></i>${b.k}</h4><ul>${b.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></li>`}).join("")}</ol>
-   <p class="note">${ed==="mini"?"Con los más pequeños, cambia de actividad cada 8–10 minutos y termina siempre con un juego que les guste.":ed==="vet"?"Prioriza la calidad sobre el volumen y alarga el calentamiento si hace frío o hay molestias previas.":lv<=2?"Una corrección clara por ejercicio vale más que cinco a la vez.":"Cierra con dos minutos para que cada deportista diga qué funcionó y qué no."}</p>`;
+function endPoint(hits,reason){
+  G.phase='point';G.t=0;G.pend=null;
+  for(const h of hits){h.score++;if(h===G.P)G.lamp.l=1;else G.lamp.r=1}
+  G.shake=10;
+  const pw=hits.includes(G.P), ew=hits.includes(G.E);
+  confetti(sx((G.P.x+G.E.x)/2),PY-110);
+  if(reason==='out')say(pick(SAY.out),'#ffd27a',40);
+  else if(pw&&ew)say(pick(SAY.dbl),'#ffffff',42);
+  else if(G.mode==='demo')say(pick(SAY.hit),'#FCD116',44);
+  else if(pw)say(pick(SAY.hit),'#FCD116',48);
+  else say(pick(SAY.got),'#ff8a8a',44);
 }
-["#pEdad","#pNivel","#pArma","#pDur"].forEach(s=>$(s).addEventListener("change",planear));
-$("#pRegen").addEventListener("click",planear);
-planear();
+function checkOver(){
+  const a=G.P.score,b=G.E.score;
+  if(a!==b&&(Math.max(a,b)>=5||G.sudden||G.timer<=0))return true;
+  if(a===b&&a>=5&&!G.sudden){G.sudden=true;say('¡Muerte súbita!','#FCD116',50)}
+  return false;
+}
 
-/* ---------- VOLUMEN ---------- */
-const VOL=[
- ["Mini esgrima","2","60 min","Coordinación, agilidad y juego","Peso corporal, en forma de juego"],
- ["Infantil","3","90 min","Velocidad y coordinación específica","Peso corporal, técnica de sentadilla"],
- ["Menores","3 – 4","90 min","Velocidad, movilidad, core","Peso corporal y bandas; cuidado en el estirón"],
- ["Cadete y juvenil","4 – 5","120 min","Potencia y resistencia intermitente","Cargas progresivas supervisadas, 2 días"],
- ["Mayores","3 – 6","120 min","Potencia, resistencia y recuperación","Plan individual con preparador, 2 – 3 días"],
- ["Veteranos","2 – 3","90 min","Movilidad, equilibrio, prevención","Fuerza moderada, 2 días, sin impacto alto"]
-];
-$("#vol").innerHTML=VOL.map(r=>`<tr><td><b>${r[0]}</b></td><td class="mono">${r[1]}</td><td class="mono">${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("");
+/* ---------- IA ---------- */
+function pickLine(op){if(op.st==='parry')return op.line==='alta'?'baja':'alta';return Math.random()<.5?'alta':'baja'}
+function aiStep(me,op,R,M,dt){
+  const d=Math.abs(me.x-op.x), fwd=-me.side;
+  M.cd=(M.cd||0)-dt;M.th=(M.th||0)-dt;M.ret=(M.ret||0)-dt;
+  if(M.pend){M.pend.t-=dt;if(M.pend.t<=0){const a=M.pend;M.pend=null;act(me,a.a,a.l)}}
+  if(op.st==='lunge'&&!op.checked){
+    if(!M.saw){M.saw=true;const r=Math.random();
+      if(r<R.parry&&me.st==='idle'){const l=Math.random()<R.acc?op.line:(op.line==='alta'?'baja':'alta');M.pend={t:R.react*(0.8+Math.random()*0.4),a:'parry',l}}
+      else if(r<R.parry+0.3&&d>1.8)M.ret=0.45;}
+  }else M.saw=false;
+  if(me.st!=='idle'||M.pend){me.vx=0;return}
+  if(me.riposte>0&&d<=HIT-0.05){act(me,'lunge',pickLine(op));return}
+  const vuln=op.st==='stun'||(op.st==='parry'&&op.t>PARRY_ACTIVE+0.02)||(op.st==='lunge'&&op.checked&&op.t>op.wu+0.12);
+  if(vuln&&d<=HIT-0.1){if(!M.pun){M.pun=true;if(Math.random()<R.punish){act(me,'lunge',pickLine(op));return}}}else M.pun=false;
+  if(M.th<=0){M.th=0.5+Math.random()*0.9;M.pref=2.0+Math.random()*1.1}
+  let v=0;
+  if(M.ret>0)v=-1;else if(d>M.pref+0.25)v=1;else if(d<M.pref-0.35)v=-1;
+  if(v<0&&me.x*fwd<-5.9)v=0.4;
+  me.vx=v*SPEED*(0.7+R.aggr*0.2)*fwd;
+  if(d<=HIT-0.15&&M.cd<=0&&Math.random()<R.aggr*dt*1.6){M.cd=0.45;act(me,'lunge',pickLine(op))}
+}
 
-/* ---------- EQUIPO ---------- */
-const EQ=[
- ["Careta","Desde 350 N · FIE: babero 1600 N","Malla metálica y babero protector. En sable debe ser conductora. Revisar golpes y óxido."],
- ["Chaqueta","350 N nacional · 800 N FIE","Cubre tronco y brazo armado. Cierre en el lado contrario al brazo que empuña."],
- ["Plastrón","350 N · 800 N FIE","Protección bajo la chaqueta para la axila y el brazo armado. Obligatorio."],
- ["Pantalón","350 N · 800 N FIE","Hasta debajo de la rodilla, se superpone con la chaqueta al menos 10 cm."],
- ["Guante","Con manguito","Solo en la mano armada; el manguito cubre la mitad del antebrazo."],
- ["Protector de pecho","Obligatorio para mujeres","Rígido. Recomendado también para menores de ambos sexos."],
- ["Medias largas","Hasta la rodilla","Blancas y sin dejar piel visible entre pantalón y media."],
- ["Zapatillas","Suela plana","De esgrima o de deportes de sala, con buen agarre y refuerzo en el talón trasero."],
- ["Arma y pasante","Eléctrica o de práctica","Para torneos se lleva al menos dos armas y dos pasantes probados antes de la competencia."]
-];
-$("#equip").innerHTML=EQ.map(e=>`<article class="eq"><h4>${e[0]}</h4><div class="n">${e[1]}</div><p>${e[2]}</p></article>`).join("");
-
-/* ---------- REGLAS ---------- */
-const CALLS=[
- ["En garde","Los tiradores se colocan en guardia detrás de sus líneas."],
- ["Prêts ?","El árbitro pregunta si están listos."],
- ["Allez !","Comienza el combate."],
- ["Halte !","Alto. Se detiene la acción."],
- ["Tarjeta amarilla","Advertencia por falta leve: salir sin motivo, tapar el blanco, cuerpo a cuerpo."],
- ["Tarjeta roja","Tocado de castigo para el rival por falta grave o reincidencia."],
- ["Tarjeta negra","Expulsión de la competencia por conducta antideportiva grave."],
- ["Pas de touche","No hay tocado válido."]
-];
-$("#calls").innerHTML=CALLS.map(c=>`<div class="call"><b>${c[0]}</b><span>${c[1]}</span></div>`).join("");
-const QUIZ=[
- ["¿En qué arma todo el cuerpo es blanco válido?",["Florete","Espada","Sable"],1,"En espada vale de la cabeza a los pies, mano incluida."],
- ["¿Qué acción no está permitida en sable?",["Fondo","Flecha","Parada de quinta"],1,"En sable se prohíbe cruzar las piernas hacia delante, así que la flecha no se usa."],
- ["En florete los dos tocan a la vez. ¿Quién gana el punto?",["Los dos","Quien tenía la prioridad","Nadie, se repite"],1,"En florete y sable decide la prioridad. En espada sería un golpe doble."],
- ["¿Cuántos tocados tiene un asalto de eliminación directa?",["5","10","15"],2,"Se tira a 15 tocados en tres tiempos de 3 minutos."],
- ["En el fondo, ¿qué se mueve primero?",["El pie delantero","El brazo armado","El pie trasero"],1,"Brazo primero: así el ataque tiene prioridad y llega con precisión."],
- ["¿Qué significa «Halte!»?",["¡Adelante!","¡Alto!","¿Listos?"],1,"El árbitro detiene la acción."]
-];
-$("#quiz").innerHTML=QUIZ.map((q,i)=>`<div class="q" data-i="${i}"><p>${i+1}. ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button type="button" class="opt" data-j="${j}">${o}</button>`).join("")}</div><div class="fb" hidden></div></div>`).join("");
-$("#quiz").addEventListener("click",e=>{
-  const b=e.target.closest(".opt");if(!b)return;const box=b.closest(".q");const q=QUIZ[+box.dataset.i];
-  box.querySelectorAll(".opt").forEach(o=>{o.classList.remove("right","wrong");if(+o.dataset.j===q[2])o.classList.add("right")});
-  if(+b.dataset.j!==q[2])b.classList.add("wrong");
-  const fb=box.querySelector(".fb");fb.hidden=false;fb.textContent=(+b.dataset.j===q[2]?"Correcto. ":"No es esa. ")+q[3];
+/* ---------- entrada ---------- */
+const keys={};
+const held={l:false,r:false};
+function playerAct(a,l){au();if(G.mode==='demo'||G.paused)return;act(G.P,a,l)}
+addEventListener('keydown',e=>{
+  if(e.repeat)return;const k=e.key.toLowerCase();keys[k]=true;
+  if(G.mode!=='demo'&&!$('scResult').hidden)return;
+  if(k==='j')playerAct('lunge','alta');else if(k==='k')playerAct('lunge','baja');
+  else if(k==='u')playerAct('parry','alta');else if(k==='i')playerAct('parry','baja');
+  else if((k==='p'||k==='escape')&&G.mode!=='demo'&&G.phase!=='over')togglePause();
+  if(['arrowleft','arrowright','arrowup','arrowdown',' '].includes(k))e.preventDefault();
+});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;held.l=held.r=false});
+function holdBtn(el,key){
+  const on=e=>{e.preventDefault();au();held[key]=true;el.classList.add('held');try{el.setPointerCapture(e.pointerId)}catch(_){}};
+  const off=()=>{held[key]=false;el.classList.remove('held')};
+  el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('lostpointercapture',off);
+}
+holdBtn($('cL'),'l');holdBtn($('cR'),'r');
+[['cAA','lunge','alta'],['cAB','lunge','baja'],['cPA','parry','alta'],['cPB','parry','baja']].forEach(([id,a,l])=>{
+  $(id).addEventListener('pointerdown',e=>{e.preventDefault();playerAct(a,l)});
 });
 
-/* ---------- GLOSARIO ---------- */
-const GLOSS=[
- ["Asalto","Assaut","Combate entre dos tiradores."],["Poule","Poule","Grupo clasificatorio en el que todos se enfrentan contra todos."],
- ["Tirador","Tireur","Deportista de esgrima."],["Maestro de armas","Maître d'armes","Entrenador titulado de esgrima."],
- ["Lección","Leçon","Trabajo individual del deportista con su maestro."],["Fondo","Fente","Acción de extender la pierna delantera para atacar."],
- ["Riposta","Riposte","Respuesta ofensiva tras una parada."],["Contrarriposta","Contre-riposte","Respuesta a la riposta del rival tras pararla."],
- ["Parada","Parade","Acción defensiva que desvía el arma contraria con la propia."],["Prioridad","Priorité / droit d'attaque","Regla de florete y sable que decide quién gana el tocado en una acción simultánea."],
- ["Golpe doble","Coup double","En espada, tocado simultáneo que cuenta para los dos."],["Coulé","Coulé","Deslizamiento sobre la hoja rival."],
- ["Dégagement","Dégagement","Cambio de línea pasando bajo el arma rival."],["Fuerte","Fort","Tercio de la hoja más cercano a la cazoleta, el que para."],
- ["Débil","Faible","Tercio de la hoja más cercano a la punta."],["Cazoleta","Coquille","Protección metálica en forma de copa que cubre la mano."],
- ["Pomo","Pommeau","Contrapeso al final de la empuñadura francesa."],["Empuñadura anatómica","Poignée orthopédique","Empuñadura con forma de pistola, la más usada en competencia."],
- ["Lamé","Lamé","Chaquetilla metálica que registra los tocados válidos en florete y sable."],["Pasante","Fil de corps","Cable que une el arma con el aparato de señalización."],
- ["Línea","Ligne","Zona del blanco: alta, baja, interior o exterior."],["Flecha","Flèche","Ataque corriendo, prohibido en sable."],
- ["Remise","Remise","Repetición del ataque sin retirar el brazo."],["Redoublement","Redoublement","Nuevo ataque en otra línea tras una parada sin riposta."],
- ["Finta","Feinte","Amenaza de ataque para provocar una reacción."],["Tiempo de esgrima","Temps d'escrime","Duración de una acción simple."],
- ["Pista","Piste","Superficie de combate de 14 m de largo."],["Directorio técnico","Directoire technique","Comité organizador de una competencia."]
-];
-function renderGloss(q=""){
-  const n=q.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
-  const f=GLOSS.filter(g=>!n||g.join(" ").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().includes(n));
-  $("#gloss").innerHTML=f.length?f.map(g=>`<div><dt>${g[0]}${g[1]!==g[0]?`<em>${g[1]}</em>`:""}</dt><dd>${g[2]}</dd></div>`).join(""):`<p class="lede">Ningún término coincide con «${esc(q)}».</p>`;
+/* ---------- actualización ---------- */
+function update(dt){
+  G.time+=dt;
+  for(const m of G.msgs)m.t+=dt;G.msgs=G.msgs.filter(m=>m.t<m.life);
+  for(const p of G.parts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;p.r+=p.vr*dt}G.parts=G.parts.filter(p=>p.t<p.life);
+  G.shake=Math.max(0,G.shake-dt*30);
+  G.lamp.l=Math.max(0,G.lamp.l-dt*0.25);G.lamp.r=Math.max(0,G.lamp.r-dt*0.25);
+  if(G.paused)return;
+  const P=G.P,E=G.E;
+  G.t+=dt;
+  for(const f of [P,E]){f.bend=Math.max(0,f.bend-dt*2.5)}
+  if(G.phase==='ready'){
+    if(G.mode!=='demo'){if(G.t<0.02)say('¡En guardia!','#ffffff',46,0.75);if(Math.abs(G.t-0.8)<dt/2+0.001)say('¿Listos?','#ffffff',46,0.6);if(Math.abs(G.t-1.4)<dt/2+0.001){say('¡Adelante!','#FCD116',52,0.7);sfx.beep()}}
+    if(G.t>=(G.mode==='demo'?0.8:1.5)){G.phase='fight';G.t=0}
+    return;
+  }
+  if(G.phase==='point'){
+    if(G.t>=1.7){if(checkOver()){G.phase='over';G.t=0;if(G.mode==='demo')say(P.score>E.score?'¡Ganó amarillo!':'¡Ganó '+G.riv.city+'!','#FCD116',46)}else startPoint()}
+    return;
+  }
+  if(G.phase==='over'){
+    if(G.mode==='demo'){if(G.t>3){const r=RIV[Math.random()*RIV.length|0];newBout('demo',r,-1)}}
+    else if(G.t>1.2&&$('scResult').hidden&&!G.shown){G.shown=true;showResult()}
+    return;
+  }
+  // fight
+  if(!G.sudden){G.timer-=dt;if(G.timer<=0){G.timer=0;if(P.score!==E.score){G.phase='point';G.t=1.7;return}G.sudden=true;say('¡Muerte súbita!','#FCD116',50)}}
+  if(G.mode==='demo')aiStep(P,E,DEMO_P,G.mP,dt);
+  else if(P.st==='idle'){const L=keys['arrowleft']||keys['a']||held.l,Rr=keys['arrowright']||keys['d']||held.r;P.vx=((Rr?1:0)-(L?1:0))*SPEED}
+  aiStep(E,P,G.riv,G.mE,dt);
+  for(const f of [P,E]){
+    f.t+=dt;if(f.riposte>0)f.riposte-=dt;
+    if(f.st==='idle'){f.x+=f.vx*dt;f.walk+=f.vx*dt*7*(-f.side)}
+    else if(f.st==='lunge'){if(!f.checked&&f.t>=f.wu){f.checked=true;strike(f)}if(f.t>=f.wu+0.42){f.st='idle';f.t=0}}
+    else if(f.st==='parry'){if(f.t>=0.55){f.st='idle';f.t=0}}
+    else if(f.st==='stun'){if(f.t>=0.55){f.st='idle';f.t=0}}
+  }
+  const gap=E.x-P.x;
+  if(gap<MIND){const push=(MIND-gap)/2;P.x-=push;E.x+=push}
+  if(G.pend){G.pend.t+=dt;if(G.pend.t>0.05){endPoint(G.pend.hits)}return}
+  if(P.x<-7)endPoint([E],'out');else if(E.x>7)endPoint([P],'out');
 }
-$("#gq").addEventListener("input",e=>renderGloss(e.target.value));
-renderGloss();
 
-/* ---------- PROGRESO ---------- */
-const KEY="esgrima-tolima-progreso";
-let prog={};
-try{prog=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){prog={}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}}
-function renderProg(){
-  $("#prog").innerHTML=NIVELES.map(l=>{
-    const done=l.crit.filter((_,i)=>prog[l.n+"-"+i]).length;
-    return `<article class="pcard"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3>Nivel ${l.n} · ${l.nombre}</h3><span class="pc">${done}/${l.crit.length}</span></div>
-     <div class="pbar"><i style="width:${done/l.crit.length*100}%"></i></div>
-     ${l.crit.map((c,i)=>{const id=`pg-${l.n}-${i}`;return `<label for="${id}"><input type="checkbox" id="${id}" data-k="${l.n}-${i}" ${prog[l.n+"-"+i]?"checked":""}>${c}</label>`}).join("")}
-    </article>`}).join("");
+/* ---------- efectos ---------- */
+function say(text,color,size,life){G.msgs.push({text,color,size,t:0,life:life||1.3})}
+function spark(p,color,n){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=80+Math.random()*220;G.parts.push({x:p.x,y:p.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,g:300,t:0,life:.35+Math.random()*.2,c:color,w:3,h:3,r:0,vr:0})}}
+function confetti(x,y){const cols=[C.am,C.am,C.az,C.ro];for(let i=0;i<46;i++){const a=-Math.PI/2+(Math.random()-.5)*2.2,s=180+Math.random()*320;G.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,g:520,t:0,life:1.1+Math.random()*.6,c:cols[i%4],w:6,h:10,r:Math.random()*6,vr:(Math.random()-.5)*14})}}
+
+/* ---------- pose ---------- */
+function pose(f){
+  let o=0;const t=f.t;
+  if(f.st==='lunge'){const wu=f.wu;if(t<wu)o=-0.15*(t/wu);else if(t<wu+0.08)o=(t-wu)/0.08;else if(t<wu+0.24)o=1;else o=Math.max(0,1-(t-wu-0.24)/0.18)}
+  const lo=Math.max(0,o), moving=f.st==='idle'&&Math.abs(f.vx)>0.05;
+  const sw=moving?Math.sin(f.walk):0;
+  const bf={x:-26+o*10*(o<0?1:0)+sw*7,y:0}, ff={x:24+lo*60-sw*7,y:0};
+  const hip={x:-2+lo*28+(f.st==='stun'?-6:0),y:-64+lo*16+(moving?Math.abs(sw)*-2:Math.sin(G.time*3+f.side)*1.2)};
+  const fk={x:(hip.x+ff.x)/2+10-lo*2,y:-33+lo*4}, bk={x:(hip.x+bf.x)/2-6*(1-lo),y:-32+lo*10};
+  const sh={x:hip.x+8+lo*12+(f.st==='stun'?-10:0),y:hip.y-50+lo*4}, head={x:sh.x+6,y:sh.y-17};
+  let re,rh;
+  if(lo>0.3){re={x:sh.x-22,y:sh.y+6};rh={x:sh.x-44,y:sh.y+12}}else{re={x:sh.x-17,y:sh.y-5};rh={x:sh.x-13,y:sh.y-27}}
+  const alta=f.line==='alta';let hand,ang,arm='guard';
+  if(f.st==='lunge'&&t<f.wu){hand={x:sh.x+12,y:sh.y+14};ang=-0.32;arm='wind'}
+  else if(f.st==='lunge'&&lo>0.05){hand={x:sh.x+20+24*lo,y:sh.y+(alta?16-14*lo:20-8*lo)};ang=alta?-0.03:0.24;arm='ext'}
+  else if(f.st==='parry'){hand={x:sh.x+24,y:sh.y+(alta?2:24)};ang=alta?-1.2:1.0;arm='parry'}
+  else if(f.st==='stun'){hand={x:sh.x+16,y:sh.y+28};ang=0.95}
+  else{hand={x:sh.x+26,y:sh.y+(alta?16:22)};ang=alta?-0.12:0.3}
+  const el={x:(sh.x+hand.x)/2-2,y:(sh.y+hand.y)/2+8-(arm==='ext'?6:0)};
+  return{bf,ff,hip,fk,bk,sh,head,re,rh,hand,ang,el,arm,lo};
 }
-$("#prog").addEventListener("change",e=>{const k=e.target.dataset.k;if(!k)return;prog[k]=e.target.checked;if(!e.target.checked)delete prog[k];save();renderProg();document.getElementById(e.target.id)?.focus()});
-let armed=false;
-$("#resetProg").addEventListener("click",()=>{
-  const m=$("#resetMsg");
-  if(!armed){armed=true;$("#resetProg").textContent="Pulsa otra vez para confirmar";m.hidden=false;m.textContent="Se borrarán todas tus marcas en este navegador.";setTimeout(()=>{armed=false;$("#resetProg").textContent="Borrar mis marcas";m.hidden=true},4000);return}
-  prog={};save();renderProg();armed=false;$("#resetProg").textContent="Borrar mis marcas";m.textContent="Marcas borradas.";
-});
-renderProg();
+const BL=68;
+function tipLocal(p){return{x:p.hand.x+Math.cos(p.ang)*BL,y:p.hand.y+Math.sin(p.ang)*BL}}
+function tipWorld(f){const p=pose(f),t=tipLocal(p);return{x:sx(f.x)+t.x*f.dir,y:PY+t.y}}
+
+/* ---------- dibujo ---------- */
+function limb(pts,w,col){ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.strokeStyle=C.ink;ctx.lineWidth=w+4;ctx.stroke();ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke()}
+function drawCord(f,p){
+  const bx=sx(f.x)+(p.hip.x-12)*f.dir, by=PY+p.hip.y-6, ex=sx(f.side*8.6), ey=PY-6;
+  ctx.strokeStyle='rgba(20,22,30,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bx,by);ctx.quadraticCurveTo((bx+ex)/2,PY+4,ex,ey);ctx.stroke();
+}
+function drawHat(hat,h){
+  if(hat==='none')return;
+  ctx.save();ctx.translate(h.x-1,h.y-9);
+  if(hat==='vueltiao'){
+    ctx.fillStyle='#efe4c4';ctx.strokeStyle=C.ink;ctx.lineWidth=2;
+    ctx.beginPath();ctx.ellipse(0,0,25,6,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.strokeStyle='#1d1b18';ctx.lineWidth=1.6;for(const r of [21,16]){ctx.beginPath();ctx.ellipse(0,0,r,r*0.24,0,0,Math.PI*2);ctx.stroke()}
+    ctx.fillStyle='#efe4c4';ctx.beginPath();ctx.moveTo(-10,0);ctx.quadraticCurveTo(-10,-15,0,-15);ctx.quadraticCurveTo(10,-15,10,0);ctx.closePath();ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.stroke();
+    ctx.strokeStyle='#1d1b18';ctx.lineWidth=1.6;for(const y of [-4,-8,-12]){ctx.beginPath();ctx.moveTo(-9.5+(-y)*0.12,y);ctx.lineTo(9.5-(-y)*0.12,y);ctx.stroke()}
+  }else{
+    ctx.fillStyle='#f6f3ea';ctx.strokeStyle=C.ink;ctx.lineWidth=2;
+    ctx.beginPath();ctx.ellipse(0,0,24,5,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(-9,-14);ctx.quadraticCurveTo(0,-18,9,-14);ctx.lineTo(10,0);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#1d1b18';ctx.fillRect(-10,-5,20,4);
+  }
+  ctx.restore();
+}
+function drawFencer(f){
+  const p=pose(f), L=f.look, X=sx(f.x);
+  drawCord(f,p);
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(X+(p.lo*24)*f.dir,PY+3,58+p.lo*20,7,0,0,Math.PI*2);ctx.fill();
+  ctx.save();ctx.translate(X,PY);ctx.scale(f.dir,1);
+  const suit=C.suit;
+  limb([p.bf,p.bk,p.hip],10,suit);
+  limb([p.sh,p.re,p.rh],8,suit);
+  if(L.ruana){ctx.fillStyle='#6b4a32';ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.sh.x-14,p.sh.y-2);ctx.lineTo(p.sh.x+12,p.sh.y-2);ctx.lineTo(p.hip.x+14,p.hip.y+8);ctx.lineTo(p.hip.x-20,p.hip.y+8);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle='#d9b07a';ctx.lineWidth=2;for(const k of [.35,.7]){ctx.beginPath();ctx.moveTo(p.sh.x-14+(p.hip.x-20-p.sh.x+14)*k,p.sh.y-2+(p.hip.y+10-p.sh.y)*k);ctx.lineTo(p.sh.x+12+(p.hip.x+14-p.sh.x-12)*k,p.sh.y-2+(p.hip.y+10-p.sh.y)*k);ctx.stroke()}}
+  else{limb([p.hip,p.sh],22,suit);ctx.strokeStyle=L.trim;ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p.hip.x-8,p.hip.y-2);ctx.lineTo(p.sh.x-8,p.sh.y+4);ctx.stroke()}
+  limb([p.ff,p.fk,p.hip],10,suit);
+  ctx.strokeStyle=L.trim;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(p.fk.x-4,p.fk.y+2);ctx.lineTo(p.fk.x+4,p.fk.y+2);ctx.stroke();
+  for(const ft of [p.bf,p.ff]){ctx.fillStyle='#e9e6dd';ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(ft.x+5,ft.y-3,10,4,0,0,Math.PI*2);ctx.fill();ctx.stroke()}
+  // careta
+  ctx.fillStyle=suit;ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.head.x-2,p.head.y+10,9,6,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#2b303d';ctx.beginPath();ctx.ellipse(p.head.x,p.head.y,11,13,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle=suit;ctx.beginPath();ctx.ellipse(p.head.x-6,p.head.y,6,12,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='rgba(180,190,210,.35)';ctx.lineWidth=1;for(let i=-8;i<=8;i+=4){ctx.beginPath();ctx.moveTo(p.head.x+1,p.head.y+i);ctx.lineTo(p.head.x+10,p.head.y+i);ctx.stroke()}
+  drawHat(L.hat,p.head);
+  // brazo armado y espada
+  limb([p.sh,p.el,p.hand],8,suit);
+  if(L.sash){const m={x:(p.sh.x+p.el.x)/2,y:(p.sh.y+p.el.y)/2};ctx.lineWidth=3;[[C.am,-3],[C.az,0],[C.ro,3]].forEach(([c,o])=>{ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(m.x-4+o,m.y-5);ctx.lineTo(m.x+4+o,m.y+5);ctx.stroke()})}
+  const tp=tipLocal(p);
+  ctx.strokeStyle='#d7dde8';ctx.lineWidth=2.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p.hand.x,p.hand.y);
+  if(f.bend>0){const mx=(p.hand.x+tp.x)/2,my=(p.hand.y+tp.y)/2-16*f.bend;ctx.quadraticCurveTo(mx,my,tp.x-6*f.bend,tp.y-10*f.bend)}else ctx.lineTo(tp.x,tp.y);ctx.stroke();
+  ctx.fillStyle='#c9ced8';ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p.hand.x+3,p.hand.y,6,-Math.PI/2+p.ang,Math.PI/2+p.ang);ctx.closePath();ctx.fill();ctx.stroke();
+  if(p.arm==='wind'){const a=0.5+0.5*Math.sin(G.time*60);ctx.fillStyle=`rgba(255,${f===G.P?120:230},90,${0.55+0.35*a})`;ctx.beginPath();ctx.arc(tp.x,tp.y,7,0,Math.PI*2);ctx.fill()}
+  if(f.st==='parry'&&f.t<PARRY_ACTIVE){ctx.strokeStyle='rgba(150,190,255,.7)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.hand.x,p.hand.y,34,f.line==='alta'?-1.9:0.4,f.line==='alta'?-0.4:1.9);ctx.stroke()}
+  ctx.restore();
+}
+
+/* escenarios */
+function rng(seed){let s=seed;return()=>{s=(s*16807)%2147483647;return s/2147483647}}
+const SCENES={
+  bog:{sky:['#56637f','#a6b2c4'],mtn:['#475672','#33405a'],lights:'#ffd98a',clouds:true},
+  ctg:{sky:['#e9794a','#ffd486'],sea:'#1f6f8c',walls:true},
+  baq:{sky:['#f2694f','#ffc066'],sea:'#2a7f9e',river:true},
+  bga:{sky:['#3a5b8c','#9cc0e0'],mtn:['#4f7556','#36563e']},
+  cal:{sky:['#d9603a','#f5b860'],mtn:['#5b4a6e','#3c3152'],lights:'#ffd27a'},
+  med:{sky:['#141a3c','#3b3f7a'],mtn:['#262d58','#171c3e'],lights:'#ffcf6e',stars:true},
+  ibg:{sky:['#5f88ba','#d4e3ef'],mtn:['#567660','#3a5644'],snow:true},
+};
+const ridgeCache={};
+function ridge(key,n,amp,base,seed){const k=key+seed;if(ridgeCache[k])return ridgeCache[k];const r=rng(seed),pts=[];let y=base;for(let i=0;i<=n;i++){y=base-amp*(0.3+0.7*Math.abs(Math.sin(i*0.7+seed)))*(0.6+r()*0.6);pts.push(y)}ridgeCache[k]=pts;return pts}
+function drawBackground(){
+  const sc=SCENES[G.riv.scene]||SCENES.ibg, par=-(G.camX-CX)*0.08;
+  const g=ctx.createLinearGradient(0,0,0,330);g.addColorStop(0,sc.sky[0]);g.addColorStop(1,sc.sky[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,340);
+  if(sc.stars){const r=rng(7);ctx.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<70;i++)ctx.fillRect(r()*W,r()*220,1.6,1.6)}
+  if(sc.clouds){ctx.fillStyle='rgba(235,238,245,.35)';for(let i=0;i<5;i++){const x=((i*290+G.time*8)%(W+300))-150;ctx.beginPath();ctx.ellipse(x,70+i*18,120,18,0,0,Math.PI*2);ctx.fill()}}
+  if(!sc.sea&&!sc.stars){ctx.fillStyle='rgba(255,240,200,.85)';ctx.beginPath();ctx.arc(1040+par*0.3,90,28,0,Math.PI*2);ctx.fill()}
+  if(sc.sea){ctx.fillStyle='rgba(255,236,170,.95)';ctx.beginPath();ctx.arc(980+par*0.3,215,46,0,Math.PI*2);ctx.fill();ctx.fillStyle=sc.sea;ctx.fillRect(0,230,W,110);ctx.fillStyle='rgba(255,230,160,.35)';for(let i=0;i<6;i++)ctx.fillRect(930+par*0.3-i*8,240+i*12,100+i*16,3)}
+  if(sc.walls){ctx.fillStyle='#b88a58';ctx.fillRect(-40+par,262,W+80,40);ctx.fillStyle='#a37848';for(let x=-40;x<W+80;x+=46)ctx.fillRect(x+par,252,26,12)}
+  if(sc.mtn){
+    sc.mtn.forEach((col,li)=>{const pts=ridge(G.riv.scene,24,li?90:150,li?300:290,li+3);const step=(W+400)/24;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(-200+par*(li+1),340);pts.forEach((y,i)=>ctx.lineTo(-200+i*step+par*(li+1),y));ctx.lineTo(W+200+par*(li+1),340);ctx.closePath();ctx.fill()});
+  }
+  if(sc.snow){const x=760+par*0.6;ctx.fillStyle='#8ea6b8';ctx.beginPath();ctx.moveTo(x-260,300);ctx.lineTo(x-40,120);ctx.quadraticCurveTo(x,100,x+40,118);ctx.lineTo(x+280,300);ctx.closePath();ctx.fill();ctx.fillStyle='#f4f8fb';ctx.beginPath();ctx.moveTo(x-95,170);ctx.lineTo(x-40,120);ctx.quadraticCurveTo(x,100,x+40,118);ctx.lineTo(x+100,172);ctx.lineTo(x+60,160);ctx.lineTo(x+30,178);ctx.lineTo(x-5,158);ctx.lineTo(x-40,180);ctx.lineTo(x-65,162);ctx.closePath();ctx.fill()}
+  if(sc.lights){const r=rng(11);ctx.fillStyle=sc.lights;for(let i=0;i<90;i++){const x=r()*W*1.2-60+par*2;const y=280+r()*55;ctx.globalAlpha=0.4+0.6*r();ctx.fillRect(x,y,2,2)}ctx.globalAlpha=1}
+  // tribunas
+  const sp=-(G.camX-CX)*G.z*0.32;
+  ctx.fillStyle='#1b2242';ctx.fillRect(0,300,W,190);
+  for(let row=0;row<5;row++){const y=318+row*32;ctx.fillStyle=row%2?'#212a50':'#1d2548';ctx.fillRect(0,y+14,W,18);
+    const r=rng(100+row);for(let i=-8;i<44;i++){const x=i*34+((row*17)%34)+sp*(0.85+row*0.04);const bob=Math.sin(G.time*(3+r()*3)+i+row)*(G.phase==='point'?5:1.5);const hue=r();
+      ctx.fillStyle=hue<.3?C.am:hue<.45?C.ro:hue<.6?C.az:hue<.8?'#e8e2d4':'#7d1e2c';ctx.beginPath();ctx.arc(x,y+12+bob,9,Math.PI,0);ctx.fill();
+      ctx.fillStyle='#c79a72';ctx.beginPath();ctx.arc(x,y+2+bob,6,0,Math.PI*2);ctx.fill();
+      if(r()<0.1){const fx=x+4,fy=y-24+bob,wv=Math.sin(G.time*6+i)*3;ctx.strokeStyle='#ddd';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(fx,fy+28);ctx.lineTo(fx,fy);ctx.stroke();ctx.fillStyle=C.am;ctx.fillRect(fx,fy+wv*0.3,22,7);ctx.fillStyle=C.az;ctx.fillRect(fx,fy+7+wv*0.3,22,3.5);ctx.fillStyle=C.ro;ctx.fillRect(fx,fy+10.5+wv*0.3,22,3.5)}
+    }}
+  // pancarta
+  ctx.fillStyle=C.vino;ctx.fillRect(0,286,W,30);ctx.fillStyle=C.ocre;ctx.fillRect(0,286,W,3);ctx.fillRect(0,313,W,3);
+  ctx.font='20px Bungee, "Arial Black", sans-serif';ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle=C.am;
+  const txt='LIGA DE ESGRIMA DEL TOLIMA  ·  CREADO POR CÉSAR AUGUSTO DÍAZ  ·  '+G.riv.city.toUpperCase()+' '+G.riv.alt.toLocaleString('es-CO')+' MSNM  ·  ';
+  const tw=ctx.measureText(txt).width;let off=((sp*0.6)%tw+tw)%tw-tw;for(let x=off;x<W;x+=tw)ctx.fillText(txt,x,302);
+  // piso
+  const fg=ctx.createLinearGradient(0,470,0,H);fg.addColorStop(0,'#3a2a20');fg.addColorStop(1,'#20160f');ctx.fillStyle=fg;ctx.fillRect(0,470,W,H-470);
+  ctx.fillStyle='#0d1020';ctx.fillRect(0,468,W,6);
+}
+function drawPiste(){
+  const y0=PY-14,y1=PY+20;
+  ctx.fillStyle='#5d6470';ctx.fillRect(sx(-8.5),y0,17*PX,y1-y0);
+  ctx.fillStyle='#8a929e';ctx.fillRect(sx(-7),y0,14*PX,y1-y0);
+  ctx.fillStyle='rgba(214,31,51,.45)';ctx.fillRect(sx(-7),y0,2*PX,y1-y0);ctx.fillRect(sx(5),y0,2*PX,y1-y0);
+  ctx.fillStyle='#f0f0f0';
+  const line=(m,w)=>ctx.fillRect(sx(m)-w/2,y0,w,y1-y0);
+  line(0,3);line(-2,2);line(2,2);line(-7,4);line(7,4);
+  ctx.font='11px Rubik, sans-serif';ctx.fillStyle='rgba(255,255,255,.55)';ctx.textAlign='center';ctx.textBaseline='top';
+  for(const m of [-7,-5,-2,0,2,5,7])ctx.fillText(Math.abs(m)+' m',sx(m),y1+4);
+  ctx.fillStyle='#2a2f3a';for(const s of [-1,1]){ctx.fillRect(sx(8.6*s)-10,PY-20,20,20)}
+}
+function drawHUD(){
+  const P=G.P,E=G.E,bx=W/2-190,by=14,bw=380,bh=88;
+  ctx.fillStyle='rgba(10,12,22,.9)';rr(bx,by,bw,bh,12);ctx.fill();ctx.strokeStyle='#3a4675';ctx.lineWidth=2;ctx.stroke();
+  const lamp=(x,on,col,dim)=>{ctx.fillStyle=on>0?col:dim;ctx.beginPath();rr(x,by+12,64,30,8);ctx.fill();if(on>0){ctx.shadowColor=col;ctx.shadowBlur=30*on;ctx.fill();ctx.shadowBlur=0}};
+  lamp(bx+12,G.lamp.l,'#ff3344','#4a1a20');lamp(bx+bw-76,G.lamp.r,'#33ff66','#173d22');
+  ctx.font='40px Bungee, "Arial Black", sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';
+  ctx.fillText(P.score,bx+128,by+32);ctx.fillText(E.score,bx+bw-128,by+32);
+  ctx.font='22px Bungee, sans-serif';ctx.fillStyle=G.sudden?C.am:'#ffd27a';
+  const t=Math.ceil(G.timer),tt=G.sudden?'SÚBITA':Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+  ctx.fillText(tt,W/2,by+32);
+  ctx.font='500 13px Rubik, sans-serif';ctx.fillStyle='#cfd5ea';
+  ctx.textAlign='left';ctx.fillText(G.mode==='demo'?'Amarillo':'Tú',bx+14,by+66);
+  ctx.textAlign='right';ctx.fillText(G.riv.name.length>30?G.riv.name.slice(0,29)+'…':G.riv.name,bx+bw-14,by+66);
+  if(G.mode!=='demo'){ctx.textAlign='right';ctx.font='12px Rubik, sans-serif';ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillText(G.riv.city+' · '+G.riv.alt.toLocaleString('es-CO')+' msnm',W-16,24)}
+  if(G.P.riposte>0&&G.mode!=='demo'){ctx.font='18px Bungee, sans-serif';ctx.textAlign='center';ctx.fillStyle=C.am;ctx.fillText('¡RESPONDE YA!',W/2,by+bh+22)}
+}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function drawMsgs(){
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  G.msgs.forEach((m,i)=>{const k=m.t/m.life,s=k<0.12?0.6+k/0.12*0.4:1,a=k>0.75?1-(k-0.75)/0.25:1;
+    ctx.save();ctx.globalAlpha=a;ctx.translate(W/2,250-i*8-k*20);ctx.scale(s,s);ctx.font=m.size+'px Bungee, "Arial Black", sans-serif';
+    ctx.lineWidth=8;ctx.strokeStyle='rgba(10,12,24,.85)';ctx.strokeText(m.text,0,0);ctx.fillStyle=m.color;ctx.fillText(m.text,0,0);ctx.restore()});
+}
+let scale=1;
+function render(){
+  ctx.setTransform(scale,0,0,scale,0,0);
+  const d=Math.abs(G.E.x-G.P.x), zt=Math.max(1.15,Math.min(2.0,W/((d+5.5)*PX)));
+  G.z+=(zt-G.z)*0.06;const mid=sx((G.P.x+G.E.x)/2);G.camX+=(mid-G.camX)*0.08;
+  const shx=(Math.random()-.5)*G.shake, shy=(Math.random()-.5)*G.shake;
+  drawBackground();
+  ctx.save();ctx.translate(W/2+shx,610+shy);ctx.scale(G.z,G.z);ctx.translate(-G.camX,-PY);
+  drawPiste();drawFencer(G.P);drawFencer(G.E);
+  for(const p of G.parts){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.globalAlpha=Math.min(1,(p.life-p.t)*3);ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore()}
+  ctx.restore();
+  const vg=ctx.createRadialGradient(W/2,H/2,H*0.4,W/2,H/2,H*0.95);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  drawHUD();drawMsgs();
+}
+
+/* ---------- bucle ---------- */
+let last=performance.now();
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;update(dt);render();requestAnimationFrame(loop)}
+
+/* ---------- pantallas ---------- */
+const screens=['scMenu','scGira','scShop','scHelp','scPause','scResult'];
+let backTo='scMenu';
+function show(id){screens.forEach(s=>$(s).hidden=s!==id);refreshWallet()}
+function refreshWallet(){['wMenu','wGira','wShop'].forEach(i=>$(i).textContent=S.achiras)}
+document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>show('scMenu')));
+$('bHelp').onclick=()=>show('scHelp');
+$('bGira').onclick=()=>{au();buildCities();show('scGira')};
+$('bShop').onclick=()=>{buildShop();show('scShop')};
+$('bTrain').onclick=()=>{au();play('train',PROFE,-1)};
+$('bQuick').onclick=()=>{au();const open=RIV.filter((r,i)=>unlocked(i));play('quick',open[Math.random()*open.length|0],-1)};
+function unlocked(i){return i===0||S.won.includes(RIV[i-1].id)}
+function buildCities(){
+  const box=$('cities');box.innerHTML='';
+  RIV.forEach((r,i)=>{const b=document.createElement('button');b.type='button';b.className='city'+(S.won.includes(r.id)?' done':'')+(r.final?' final':'');b.disabled=!unlocked(i);
+    b.innerHTML=`<span class="c">${r.city}</span><span class="n">${r.name}</span><span class="m"><span>${r.alt.toLocaleString('es-CO')} msnm</span><span>${S.won.includes(r.id)?'✓ ganada':(r.final?'Final · ':'')+r.prize+' ach.'}</span></span>`;
+    b.onclick=()=>play('gira',r,i);box.appendChild(b)});
+}
+function buildShop(){
+  const box=$('shop');box.innerHTML='';
+  Object.keys(CATS).forEach(cat=>{const h=document.createElement('h3');h.textContent=CATS[cat];box.appendChild(h);const g=document.createElement('div');g.className='items';
+    SHOP.filter(i=>i.cat===cat).forEach(it=>{const key=cat+':'+it.id,own=S.owned.includes(key),on=S.eq[cat]===it.id;const b=document.createElement('button');b.type='button';b.className='item'+(on?' on':'');
+      b.innerHTML=(it.color?`<span class="sw" style="background:${it.color}"></span>`:'')+`<span>${it.name}</span><span class="p">${on?'Puesto':own?'Ponérmelo':it.price+' achiras'}</span>`;
+      b.onclick=()=>{if(!own){if(S.achiras<it.price){b.querySelector('.p').textContent='Te faltan '+(it.price-S.achiras);return}S.achiras-=it.price;S.owned.push(key)}S.eq[cat]=it.id;save();buildShop();refreshWallet()};
+      g.appendChild(b)});box.appendChild(g)});
+}
+let lastPlay=null;
+function play(mode,riv,level){lastPlay={mode,riv,level};G.shown=false;screens.forEach(s=>$(s).hidden=true);newBout(mode,riv,level)}
+function togglePause(){if(G.phase==='over')return;G.paused=!G.paused;$('scPause').hidden=!G.paused}
+$('bPause').onclick=togglePause;$('bResume').onclick=togglePause;
+$('bQuit').onclick=()=>{toMenu()};
+$('bMute').onclick=()=>{muted=!muted;$('bMute').textContent='Sonido: '+(muted?'no':'sí')};
+function toMenu(){newBout('demo',RIV[Math.random()*RIV.length|0],-1);show('scMenu')}
+function showResult(){
+  const won=G.P.score>G.E.score, r=G.riv;let gain=0,text='';
+  if(G.mode==='train'){text=won?'El profe Gómez aprueba. Ya está listo para la gira.':'Siga practicando, que el profe tiene paciencia.'}
+  else if(won){gain=G.mode==='gira'&&!S.won.includes(r.id)?r.prize:Math.round(r.prize*0.4);
+    if(G.mode==='gira'&&!S.won.includes(r.id))S.won.push(r.id);
+    text=r.final?'¡Campeón de la Copa Nevado del Tolima! Ibagué se rinde a sus pies.':'Le ganó a '+r.name+' en '+r.city+'.'}
+  else{gain=5+G.P.score*2;text=r.name+' se llevó el combate. ¿Le damos la revancha?'}
+  S.achiras+=gain;save();
+  $('rTitle').textContent=won?(r.final&&G.mode==='gira'?'¡CAMPEÓN!':'¡Ganaste!'):'Perdiste, parce';
+  $('rTitle').style.color=won?'var(--amarillo)':'#ff8a8a';
+  $('rScore').textContent=G.P.score+' – '+G.E.score;$('rText').textContent=text;$('rAch').textContent=gain;
+  const nextI=G.level+1;$('rNext').hidden=!(G.mode==='gira'&&won&&nextI<RIV.length);
+  show('scResult');
+}
+$('rNext').onclick=()=>{const i=lastPlay.level+1;play('gira',RIV[i],i)};
+$('rAgain').onclick=()=>play(lastPlay.mode,lastPlay.riv,lastPlay.level);
+$('rMenu').onclick=toMenu;
+
+function fit(){const st=stage.getBoundingClientRect();let w=st.width,h=w*9/16;if(h>st.height){h=st.height;w=h*16/9}frame.style.width=w+'px';frame.style.height=h+'px';const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.max(1,Math.round(w*dpr));cv.height=Math.max(1,Math.round(h*dpr));scale=cv.width/W}
+addEventListener('resize',fit);
+if(window.ResizeObserver)new ResizeObserver(fit).observe(stage);
+fit();
+newBout('demo',RIV[6],-1);refreshWallet();
+requestAnimationFrame(loop);
+})();
 </script>
 
 </body></html>
